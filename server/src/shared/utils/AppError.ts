@@ -1,11 +1,12 @@
 export class AppError extends Error {
     statusCode: number;
     isOperational: boolean;
-
-    constructor(message: string, statusCode: number) {
+    details?: unknown;
+    constructor(message: string, statusCode: number, details?: unknown) {
         super(message);
         this.statusCode = statusCode;
         this.isOperational = true;
+        this.details = details
         Error.captureStackTrace(this, this.constructor);
     }
 }
@@ -35,7 +36,5 @@ export class NotFoundError extends AppError {
 }
 
 export class ConflictError extends AppError {
-    constructor(message = "Conflict") {
-        super(message, 409);
-    }
+    constructor(message = "Conflict", details?: unknown) { super(message, 409, details); }
 }

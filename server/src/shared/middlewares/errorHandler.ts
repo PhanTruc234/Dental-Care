@@ -50,6 +50,7 @@ type ErrorResponse = {
     requestId?: string;
     stack?: string;
     rawMessage?: string;
+    details?: unknown;
 }
 export const globalErrorHandler: ErrorRequestHandler = (err, req, res, _next,) => {
     let error = err;
@@ -79,6 +80,9 @@ export const globalErrorHandler: ErrorRequestHandler = (err, req, res, _next,) =
         message: isOperational ? error.message : "Lỗi server nội bộ",
         requestId: String(req.id),
     };
+    if (isAppError && error.details !== undefined) {
+        response.details = error.details;
+    }
     if (env.NODE_ENV === "development") {
         response.stack = error.stack;
         if (!isOperational) {

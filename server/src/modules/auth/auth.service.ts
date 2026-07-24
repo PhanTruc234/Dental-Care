@@ -13,6 +13,7 @@ import { describeDevice } from "../../shared/utils/user-agent.js";
 import { AuditAction, writeAudit } from "../../shared/services/audit.service.js";
 import type { RequestContext } from "../../shared/utils/request-context.js";
 import { withUniqueCodeRetry } from "../../shared/utils/unique-code.js";
+import { nextPatientCode } from "../../shared/utils/patient-code.js";
 const PATIENT_CODE_CONFLICT = "Không tạo được mã bệnh nhân, vui lòng thử lại";
 type SessionContext = { userAgent?: string | null; ip?: string | null };
 const EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
@@ -82,8 +83,7 @@ export const register = async (data: RegisterBody, context: RequestContext = {})
                     role: Role.PATIENT,
                 }
             })
-            const count = await tx.patient.count();
-            const patientCode = `BN${String(count + 1).padStart(6, "0")}`;
+            const patientCode = await nextPatientCode(tx);
             const patient = await tx.patient.create({
                 data: {
                     patientCode,
@@ -259,8 +259,7 @@ export const googleLogin = async ({ idToken }: GoogleLoginBody, context: Request
                         role: Role.PATIENT,
                     },
                 });
-                const count = await tx.patient.count();
-                const patientCode = `BN${String(count + 1).padStart(6, "0")}`;
+                const patientCode = await nextPatientCode(tx);
                 await tx.patient.create({
                     data: {
                         patientCode,

@@ -8,6 +8,12 @@ import "../../modules/service-category/service-category.docs.js";
 import "../../modules/service/service.docs.js";
 import "../../modules/manufacturer/manufacturer.docs.js";
 import "../../modules/medicine/medicine.docs.js";
+import "../../modules/patient/patient.docs.js";
+import "../../modules/schedule/schedule.docs.js";
+import "../../modules/audit/audit.docs.js";
+import "../../modules/appointment/appointment.docs.js";
+import "../../modules/portal/portal.docs.js";
+import "../../modules/public/public.docs.js";
 export function buildOpenApiDocument() {
     const generator = new OpenApiGeneratorV31(registry.definitions);
     return generator.generateDocument({
