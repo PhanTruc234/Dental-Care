@@ -323,17 +323,18 @@ model Payroll {
 // ================= BỆNH NHÂN =================
 
 model Patient {
-  patientId   String    @id @default(uuid()) @map("patient_id") @db.Uuid
-  patientCode String    @unique @map("patient_code")
-  userId      String?   @unique @map("user_id") @db.Uuid
-  fullName    String    @map("full_name")
-  citizenId   String?   @unique @map("citizen_id")
-  phone       String?
-  gender      Gender    @default(UNKNOWN)
-  dob         DateTime? @db.Date
-  address     String?
-  allergy     String? // dị ứng thuốc - kiểm tra khi kê đơn
-  note        String? // bệnh nền, tiền sử
+  patientId      String    @id @default(uuid()) @map("patient_id") @db.Uuid
+  patientCode    String    @unique @map("patient_code")
+  userId         String?   @unique @map("user_id") @db.Uuid
+  fullName       String    @map("full_name")
+  fullNameSearch String    @default("") @map("full_name_search")
+  citizenId      String?   @unique @map("citizen_id")
+  phone          String?
+  gender         Gender    @default(UNKNOWN)
+  dob            DateTime? @db.Date
+  address        String?
+  allergy        String? // dị ứng thuốc - kiểm tra khi kê đơn
+  note           String? // bệnh nền, tiền sử
 
   createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -344,6 +345,7 @@ model Patient {
   invoices         Invoice[]
 
   @@index([fullName])
+  @@index([fullNameSearch])
   @@index([phone])
   @@map("patients")
 }
@@ -643,11 +645,11 @@ model Appointment {
   bookerEmail   String?       @map("booker_email")
   relationship  Relationship? @map("relationship")
   dentistId     String        @map("dentist_id") @db.Uuid
-  createdById   String?       @map("created_by_id") @db.Uuid // null nếu sau này bệnh nhân tự đặt online
+  createdById   String?       @map("created_by_id") @db.Uuid
   cancelledById String?       @db.Uuid
   createdBy     Staff?        @relation("AppointmentCreator", fields: [createdById], references: [staffId])
   cancelledBy   Staff?        @relation("AppointmentCanceller", fields: [cancelledById], references: [staffId])
-  serviceId     String?       @map("service_id") @db.Uuid // null khi chưa biết làm dịch vụ gì (khám tổng quát)
+  serviceId     String?       @map("service_id") @db.Uuid
   scheduledAt   DateTime      @map("scheduled_at") @db.Timestamptz(6)
   checkedInAt   DateTime?     @map("checked_in_at") @db.Timestamptz(6)
 
