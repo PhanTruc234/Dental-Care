@@ -3,7 +3,10 @@ import { envelope } from "../../shared/openapi/envelope.js";
 import { z } from "../../shared/openapi/zod.js";
 
 const MAX_RANGE_DAYS = 92;
-
+export enum ScheduleMode {
+    SHIFT = "SHIFT",
+    CUSTOM = "CUSTOM",
+}
 const workDate = z.string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày phải dạng YYYY-MM-DD")
     .refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), "Ngày không hợp lệ");
@@ -16,8 +19,52 @@ export const CreateScheduleBody = z.object({
     staffId: z.string().uuid("staffId không hợp lệ"),
     workDate: workDate.openapi({ example: "2026-07-28" }),
     shift: z.nativeEnum(Shift).openapi({ example: "MORNING" }),
+    mode: z.nativeEnum(ScheduleMode).default(ScheduleMode.SHIFT).openapi({
+        example: "SHIFT",
+    }),
+    startTime: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "startTime phải có dạng HH:mm")
+        .optional()
+        .openapi({
+            example: "08:30",
+        }),
+    endTime: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "endTime phải có dạng HH:mm")
+        .optional()
+        .openapi({
+            example: "11:30",
+        }),
+
     isWorking: z.boolean().default(true),
     note: z.string().trim().max(300).optional(),
+}).superRefine((data, ctx) => {
+    if (data.mode === ScheduleMode.CUSTOM) {
+        if (!data.startTime) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ["startTime"],
+                message: "Vui lòng nhập giờ bắt đầu",
+            });
+        }
+
+        if (!data.endTime) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ["endTime"],
+                message: "Vui lòng nhập giờ kết thúc",
+            });
+        }
+
+        if (data.startTime && data.endTime && data.startTime >= data.endTime) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ["endTime"],
+                message: "Giờ kết thúc phải sau giờ bắt đầu",
+            });
+        }
+    }
 }).openapi("CreateScheduleBody");
 
 export const BulkCreateScheduleBody = z.object({

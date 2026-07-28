@@ -10,5 +10,5 @@ router.get("/dentists", ctrl.dentists);
 router.get("/dentists/:dentistId/slots",
     validate({ params: DentistIdParams, query: SlotsQuery }), ctrl.slots);
 router.post("/appointments", guestBookingLimiter, validate({ body: GuestBookingBody }), ctrl.book);
-
+router.post("/payos/webhook", ctrl.payosWebhook);
 export default router;

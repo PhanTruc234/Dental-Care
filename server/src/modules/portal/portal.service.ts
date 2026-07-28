@@ -1,11 +1,12 @@
 import { Prisma } from "../../generated/prisma/client.js";
 import { AppointmentStatus, Role, StaffStatus } from "../../generated/prisma/enums.js";
 import { prisma } from "../../shared/configs/prisma.js";
+import { notifyAppointmentByEmail } from "../../shared/services/appointment-email.service.js";
 import { AuditAction, writeAudit } from "../../shared/services/audit.service.js";
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../../shared/utils/AppError.js";
 import type { RequestContext } from "../../shared/utils/request-context.js";
 import {
-    findOverlaps, getAvailableSlots, isOverlapViolation, validateSlot,
+    findOverlaps, getAvailableSlotsForDentist, isOverlapViolation, validateSlot,
 } from "../appointment/appointment.service.js";
 import type {
     BookAppointmentBody, CancelMyBody, DentistIdParams,
@@ -83,7 +84,12 @@ export const listBookableDentists = async () => {
 };
 
 export const getDentistSlots = async ({ dentistId }: DentistIdParams, { date }: SlotsQuery) => {
-    return getAvailableSlots({ dentistId, date, duration: GENERAL_DURATION, step: SLOT_STEP });
+    return getAvailableSlotsForDentist({
+        dentistId,
+        date,
+        duration: GENERAL_DURATION,
+        step: SLOT_STEP,
+    });
 };
 
 export const listMyAppointments = async (userId: string, { status, upcoming }: MyAppointmentsQuery) => {
@@ -162,6 +168,7 @@ export const bookAppointment = async (
         newValue: { patientId, dentistId, scheduledAt: data.scheduledAt, self: true },
         context,
     });
+    await notifyAppointmentByEmail(appt.appointmentId, "PENDING");
     return { message: "Đặt lịch thành công, vui lòng chờ phòng khám xác nhận", appointment: shapeMy(appt) };
 };
 

@@ -77,6 +77,7 @@ const AppointmentItem = z.object({
     }),
     dentist: z.object({ staffId: z.string().uuid(), fullName: z.string() }),
     service: z.object({ serviceId: z.string().uuid(), name: z.string() }).nullable(),
+    hasTreatmentRecord: z.boolean(),
     booker: z.object({
         name: z.string().nullable(), phone: z.string().nullable(),
         email: z.string().nullable(), relationship: z.nativeEnum(Relationship).nullable(),

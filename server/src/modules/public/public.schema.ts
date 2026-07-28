@@ -43,6 +43,21 @@ export const GuestBookingBody = z.object({
                 message: "Vui lòng nhập email người đặt.",
             });
         }
+    } else {
+        if (!data.patientPhone) {
+            ctx.addIssue({
+                code: "custom",
+                path: ["patientPhone"],
+                message: "Vui lòng nhập số điện thoại."
+            })
+        }
+        if (!data.patientEmail) {
+            ctx.addIssue({
+                code: "custom",
+                path: ["patientEmail"],
+                message: "Vui lòng nhập email"
+            })
+        }
     }
 }).openapi("GuestBookingBody");
 

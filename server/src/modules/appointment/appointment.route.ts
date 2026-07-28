@@ -15,7 +15,6 @@ const anyStaff = requireRole(Role.ADMIN, Role.DENTIST, Role.RECEPTIONIST, Role.A
 const frontDesk = requireRole(Role.ADMIN, Role.RECEPTIONIST);
 
 router.get("/", anyStaff, validate({ query: ListAppointmentsQuery }), ctrl.listAppointments);
-// /available-slots phải TRƯỚC /:appointmentId, nếu không "available-slots" bị khớp như id.
 router.get("/available-slots", anyStaff, validate({ query: AvailableSlotsQuery }), ctrl.availableSlots);
 router.get("/:appointmentId", anyStaff, validate({ params: AppointmentIdParams }), ctrl.getAppointment);
 

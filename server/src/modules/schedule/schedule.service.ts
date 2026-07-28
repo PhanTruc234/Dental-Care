@@ -1,13 +1,14 @@
 import { Prisma } from "../../generated/prisma/client.js";
-import { Shift, StaffStatus } from "../../generated/prisma/enums.js";
+import { Role, Shift, StaffStatus } from "../../generated/prisma/enums.js";
 import { prisma } from "../../shared/configs/prisma.js";
 import { AuditAction, writeAudit } from "../../shared/services/audit.service.js";
-import { BadRequestError, ConflictError, NotFoundError } from "../../shared/utils/AppError.js";
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../../shared/utils/AppError.js";
 import type { RequestContext } from "../../shared/utils/request-context.js";
 import { shiftTimes, toWorkDate } from "./schedule.config.js";
-import type {
-    BulkCreateScheduleBody, CopySchedulesBody, CreateScheduleBody, ListSchedulesQuery,
-    ScheduleIdParams, UpdateScheduleBody,
+import {
+    ScheduleMode,
+    type BulkCreateScheduleBody, type CopySchedulesBody, type CreateScheduleBody, type ListSchedulesQuery,
+    type ScheduleIdParams, type UpdateScheduleBody,
 } from "./schedule.schema.js";
 
 const select = {
@@ -41,20 +42,50 @@ const assertStaffActive = async (staffId: string) => {
     }
 };
 
+const resolveStaffScope = async (
+    actorId: string,
+    role: Role,
+    requestedStaffId?: string,
+) => {
+    if (role !== Role.DENTIST) return requestedStaffId;
+    const staff = await prisma.staff.findUnique({
+        where: { userId: actorId },
+        select: { staffId: true },
+    });
+    if (!staff) throw new ForbiddenError("Tài khoản bác sĩ chưa có hồ sơ nhân viên");
+    return staff.staffId;
+};
+
 export const createSchedule = async (
     actorId: string, data: CreateScheduleBody, context: RequestContext = {},
 ) => {
-    const { staffId, workDate, shift, isWorking, note } = data;
+    const { staffId, workDate, shift, isWorking, note, mode, endTime, startTime } = data;
     await assertStaffActive(staffId);
     const dup = await prisma.staffSchedule.findUnique({
         where: { staffId_workDate_shift: { staffId, workDate: toWorkDate(workDate), shift } },
         select: { scheduleId: true },
     });
-    if (dup) throw new ConflictError(`Nhân viên đã có ca ${shift} ngày ${workDate}`);
-
-    const { startTime, endTime } = shiftTimes(workDate, shift);
+    if (dup) {
+        throw new ConflictError(`Nhân viên đã có ca ${shift} ngày ${workDate}`);
+    }
+    let scheduleStart: Date;
+    let scheduleEnd: Date;
+    if (mode === ScheduleMode.SHIFT) {
+        ({ startTime: scheduleStart, endTime: scheduleEnd } = shiftTimes(workDate, shift));
+    } else {
+        scheduleStart = new Date(`${workDate}T${startTime}:00+07:00`);
+        scheduleEnd = new Date(`${workDate}T${endTime}:00+07:00`);
+    }
     const s = await prisma.staffSchedule.create({
-        data: { staffId, workDate: toWorkDate(workDate), shift, startTime, endTime, isWorking, note },
+        data: {
+            staffId,
+            workDate: toWorkDate(workDate),
+            shift,
+            startTime: scheduleStart,
+            endTime: scheduleEnd,
+            isWorking,
+            note,
+        },
         select,
     });
 
@@ -97,8 +128,11 @@ export const bulkCreateSchedules = async (
 };
 
 export const listSchedules = async (
-    { staffId, shift, from, to, isWorking }: ListSchedulesQuery,
+    actorId: string,
+    role: Role,
+    { staffId: requestedStaffId, shift, from, to, isWorking }: ListSchedulesQuery,
 ) => {
+    const staffId = await resolveStaffScope(actorId, role, requestedStaffId);
     const rows = await prisma.staffSchedule.findMany({
         where: {
             workDate: { gte: toWorkDate(from), lte: toWorkDate(to) },
@@ -112,8 +146,19 @@ export const listSchedules = async (
     return rows.map(shape);
 };
 
-export const getSchedule = async ({ scheduleId }: ScheduleIdParams) => {
-    const s = await prisma.staffSchedule.findUnique({ where: { scheduleId }, select });
+export const getSchedule = async (
+    actorId: string,
+    role: Role,
+    { scheduleId }: ScheduleIdParams,
+) => {
+    const staffId = await resolveStaffScope(actorId, role);
+    const s = await prisma.staffSchedule.findFirst({
+        where: {
+            scheduleId,
+            ...(staffId ? { staffId } : {}),
+        },
+        select,
+    });
     if (!s) throw new NotFoundError("Không tìm thấy ca làm việc");
     return shape(s);
 };

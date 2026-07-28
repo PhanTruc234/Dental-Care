@@ -18,12 +18,14 @@ export const startAppointmentNoShowJob = () => {
             });
             if (stale.length === 0) return;
 
-            await prisma.appointment.updateMany({
-                where: { appointmentId: { in: stale.map((s) => s.appointmentId) } },
-                data: { status: AppointmentStatus.NO_SHOW },
-            });
-
+            let updatedCount = 0;
             for (const s of stale) {
+                const updated = await prisma.appointment.updateMany({
+                    where: { appointmentId: s.appointmentId, status: s.status },
+                    data: { status: AppointmentStatus.NO_SHOW },
+                });
+                if (updated.count === 0) continue;
+                updatedCount += 1;
                 await writeAudit({
                     action: AuditAction.APPOINTMENT_NO_SHOW,
                     entity: "Appointment",
@@ -33,10 +35,10 @@ export const startAppointmentNoShowJob = () => {
                     newValue: { status: AppointmentStatus.NO_SHOW, auto: true },
                 });
             }
-            logger.info({ count: stale.length }, "Tự đánh dấu no-show các lịch quá giờ");
+            logger.info({ count: updatedCount }, "Tu danh dau no-show cac lich qua gio");
         } catch (err) {
-            logger.error({ err }, "Lỗi khi tự đánh dấu no-show");
+            logger.error({ err }, "Loi khi tu danh dau no-show");
         }
     });
-    logger.info("Đã bật cron tự đánh dấu no-show");
+    logger.info("Da bat cron tu danh dau no-show");
 };

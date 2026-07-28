@@ -1,8 +1,9 @@
 import { Prisma } from "../../generated/prisma/client.js";
 import { AppointmentStatus, Role } from "../../generated/prisma/enums.js";
 import { prisma } from "../../shared/configs/prisma.js";
+import { notifyAppointmentByEmail } from "../../shared/services/appointment-email.service.js";
 import { AuditAction, writeAudit } from "../../shared/services/audit.service.js";
-import { BadRequestError, ConflictError, NotFoundError } from "../../shared/utils/AppError.js";
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../../shared/utils/AppError.js";
 import { paginate, skipTake } from "../../shared/utils/paginate.js";
 import type { RequestContext } from "../../shared/utils/request-context.js";
 import type {
@@ -27,6 +28,7 @@ export const select = {
     patient: { select: { patientId: true, patientCode: true, fullName: true, phone: true } },
     dentist: { select: { staffId: true, fullName: true } },
     service: { select: { serviceId: true, name: true } },
+    treatmentRecord: { select: { treatmentRecordId: true } },
 } satisfies Prisma.AppointmentSelect;
 
 type Row = Prisma.AppointmentGetPayload<{ select: typeof select }>;
@@ -41,6 +43,7 @@ export const shape = (a: Row) => ({
     patient: a.patient,
     dentist: a.dentist,
     service: a.service,
+    hasTreatmentRecord: a.treatmentRecord !== null,
     booker: (a.bookerName || a.bookerPhone || a.bookerEmail || a.relationship)
         ? { name: a.bookerName, phone: a.bookerPhone, email: a.bookerEmail, relationship: a.relationship }
         : null,
@@ -54,6 +57,16 @@ export const shape = (a: Row) => ({
 const resolveStaffId = async (userId: string) => {
     const s = await prisma.staff.findUnique({ where: { userId }, select: { staffId: true } });
     return s?.staffId ?? null;
+};
+const resolveDentistScope = async (
+    actorId: string,
+    role: Role,
+    requestedDentistId?: string,
+) => {
+    if (role !== Role.DENTIST) return requestedDentistId;
+    const staffId = await resolveStaffId(actorId);
+    if (!staffId) throw new ForbiddenError("Tài khoản bác sĩ chưa có hồ sơ nhân viên");
+    return staffId;
 };
 export const isOverlapViolation = (err: unknown) => {
     const e = err as { code?: string; message?: string; meta?: { code?: string } };
@@ -80,6 +93,9 @@ export const findOverlaps = async (dentistId: string, start: Date, end: Date, ex
 export const validateSlot = async (
     scheduleId: string, scheduledAt: Date, serviceId: string | undefined, fallbackDuration: number,
 ) => {
+    if (scheduledAt.getTime() <= Date.now()) {
+        throw new BadRequestError("Chỉ có thể chọn khung giờ trong tương lai");
+    }
     const schedule = await prisma.staffSchedule.findUnique({
         where: { scheduleId },
         select: {
@@ -152,12 +168,24 @@ export const createAppointment = async (
         newValue: { patientId: data.patientId, dentistId, scheduledAt: data.scheduledAt, serviceId: data.serviceId ?? null },
         context,
     });
+    await notifyAppointmentByEmail(appt.appointmentId, "PENDING");
     return { message: "Đặt lịch thành công", appointment: shape(appt) };
 };
 
 export const listAppointments = async (
-    { page, limit, dentistId, patientId, status, from, to }: ListAppointmentsQuery,
+    actorId: string,
+    role: Role,
+    {
+        page,
+        limit,
+        dentistId: requestedDentistId,
+        patientId,
+        status,
+        from,
+        to,
+    }: ListAppointmentsQuery,
 ) => {
+    const dentistId = await resolveDentistScope(actorId, role, requestedDentistId);
     const scheduledAt: Prisma.DateTimeFilter = {};
     if (from) scheduledAt.gte = new Date(`${from}T00:00:00Z`);
     if (to) scheduledAt.lt = new Date(new Date(`${to}T00:00:00Z`).getTime() + 86_400_000);
@@ -176,14 +204,25 @@ export const listAppointments = async (
     return paginate(rows.map(shape), total, page, limit);
 };
 
-export const getAppointment = async ({ appointmentId }: AppointmentIdParams) => {
-    const a = await prisma.appointment.findUnique({ where: { appointmentId }, select });
+export const getAppointment = async (
+    actorId: string,
+    role: Role,
+    { appointmentId }: AppointmentIdParams,
+) => {
+    const dentistId = await resolveDentistScope(actorId, role);
+    const a = await prisma.appointment.findFirst({
+        where: {
+            appointmentId,
+            ...(dentistId ? { dentistId } : {}),
+        },
+        select,
+    });
     if (!a) {
         throw new NotFoundError("Không tìm thấy lịch hẹn");
     }
     return shape(a);
 };
-export const getAvailableSlots = async (
+export const getAvailableSlotsForDentist = async (
     { dentistId, date, duration, step }: AvailableSlotsQuery,
 ) => {
     const workDate = new Date(`${date}T00:00:00Z`);
@@ -211,11 +250,13 @@ export const getAvailableSlots = async (
 
     const stepMs = step * 60_000;
     const durMs = duration * 60_000;
+    const now = Date.now();
     const slots: { scheduleId: string; shift: (typeof schedules)[number]["shift"]; start: Date; end: Date }[] = [];
 
     for (const sch of schedules) {
         const shiftEnd = sch.endTime.getTime();
         for (let t = sch.startTime.getTime(); t + durMs <= shiftEnd; t += stepMs) {
+            if (t <= now) continue;
             const slotEnd = t + durMs;
             const overlaps = busyIntervals.some((b) => b.start < slotEnd && b.end > t);
             if (!overlaps) {
@@ -225,6 +266,17 @@ export const getAvailableSlots = async (
     }
     return slots;
 };
+
+export const getAvailableSlots = async (
+    actorId: string,
+    role: Role,
+    query: AvailableSlotsQuery,
+) => {
+    const dentistId = await resolveDentistScope(actorId, role, query.dentistId);
+    if (!dentistId) throw new BadRequestError("Thiếu dentistId");
+    return getAvailableSlotsForDentist({ ...query, dentistId });
+};
+
 const transition = async (
     actorId: string, appointmentId: string, to: AppointmentStatus,
     action: AuditAction, extra: Prisma.AppointmentUpdateInput, context: RequestContext,
@@ -246,8 +298,15 @@ const transition = async (
     return updated;
 };
 
-export const confirmAppointment = async (actorId: string, p: AppointmentIdParams, ctx: RequestContext = {}) =>
-    ({ message: "Đã xác nhận lịch hẹn", appointment: shape(await transition(actorId, p.appointmentId, CONFIRMED, AuditAction.APPOINTMENT_CONFIRMED, {}, ctx)) });
+export const confirmAppointment = async (
+    actorId: string, p: AppointmentIdParams, ctx: RequestContext = {},
+) => {
+    const appointment = await transition(
+        actorId, p.appointmentId, CONFIRMED, AuditAction.APPOINTMENT_CONFIRMED, {}, ctx,
+    );
+    await notifyAppointmentByEmail(appointment.appointmentId, "CONFIRMED");
+    return { message: "Đã xác nhận lịch hẹn", appointment: shape(appointment) };
+};
 
 export const checkInAppointment = async (actorId: string, p: AppointmentIdParams, ctx: RequestContext = {}) =>
     ({ message: "Đã check-in", appointment: shape(await transition(actorId, p.appointmentId, CHECKED_IN, AuditAction.APPOINTMENT_CHECKED_IN, { checkedInAt: new Date() }, ctx)) });
@@ -293,7 +352,10 @@ export const rescheduleAppointment = async (
     try {
         updated = await prisma.appointment.update({
             where: { appointmentId: p.appointmentId },
-            data: { scheduleId: data.scheduleId, dentistId, scheduledAt: data.scheduledAt },
+            data: {
+                scheduleId: data.scheduleId, dentistId, scheduledAt: data.scheduledAt,
+                reminderClaimedAt: null, reminderSentAt: null,
+            },
             select,
         });
     } catch (err) {

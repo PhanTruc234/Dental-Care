@@ -16,7 +16,9 @@ const guarded = { 401: err("Chưa đăng nhập"), 403: err("Không đủ quyề
 registry.registerPath({
     method: "get", path: "/api/v1/schedules", tags: ["Schedules"],
     summary: "Xem lịch làm việc (theo khoảng ngày)",
-    description: "Bắt buộc `from`/`to` (tối đa 92 ngày). Lọc `staffId`, `shift`, `isWorking`. Dùng cho lịch tuần.",
+    description:
+        "Bắt buộc `from`/`to` (tối đa 92 ngày). ADMIN/lễ tân có thể lọc `staffId`; " +
+        "bác sĩ luôn chỉ nhận lịch của chính mình dù truyền staffId khác.",
     ...secured, request: { query: ListSchedulesQuery },
     responses: { 200: res("OK", ScheduleListResponse), 400: err("Khoảng ngày không hợp lệ"), ...guarded },
 });
@@ -40,7 +42,9 @@ registry.registerPath({
 });
 registry.registerPath({
     method: "get", path: "/api/v1/schedules/{scheduleId}", tags: ["Schedules"],
-    summary: "Chi tiết một ca", ...secured, request: { params: ScheduleIdParams },
+    summary: "Chi tiết một ca",
+    description: "Bác sĩ chỉ đọc được ca làm việc của chính mình.",
+    ...secured, request: { params: ScheduleIdParams },
     responses: { 200: res("OK", ScheduleResponse), ...guarded, 404: err("Không tìm thấy") },
 });
 registry.registerPath({

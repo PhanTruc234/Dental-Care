@@ -23,7 +23,9 @@ const action = (path: string, summary: string, desc: string) =>
 registry.registerPath({
     method: "get", path: "/api/v1/appointments", tags: ["Appointments"],
     summary: "Danh sách lịch hẹn",
-    description: "Lọc `dentistId`, `patientId`, `status`, `from`/`to` (theo ngày hẹn). Dùng cho lịch phòng khám.",
+    description:
+        "Lọc `dentistId`, `patientId`, `status`, `from`/`to`. " +
+        "Bác sĩ luôn chỉ nhận lịch hẹn của chính mình dù truyền dentistId khác.",
     ...secured, request: { query: ListAppointmentsQuery },
     responses: { 200: res("OK", AppointmentListResponse), ...guarded },
 });
@@ -38,7 +40,9 @@ registry.registerPath({
 });
 registry.registerPath({
     method: "get", path: "/api/v1/appointments/{appointmentId}", tags: ["Appointments"],
-    summary: "Chi tiết lịch hẹn", ...secured, request: { params: AppointmentIdParams },
+    summary: "Chi tiết lịch hẹn",
+    description: "Bác sĩ chỉ đọc được lịch hẹn được phân công cho chính mình.",
+    ...secured, request: { params: AppointmentIdParams },
     responses: { 200: res("OK", AppointmentResponse), ...guarded, ...nf },
 });
 registry.registerPath({

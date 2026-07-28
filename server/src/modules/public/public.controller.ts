@@ -5,7 +5,7 @@ import { requestContext } from "../../shared/utils/request-context.js";
 import type { GuestBookingBody } from "./public.schema.js";
 import type { DentistIdParams, SlotsQuery } from "../portal/portal.schema.js";
 import * as svc from "./public.service.js";
-
+import * as invoiceSvc from "../invoice/invoice.service.js";
 export const dentists = handleAsync(async (_req: Request, res: Response) => {
     ok(res, await svc.publicDentists());
 });
@@ -22,3 +22,8 @@ export const book = handleAsync(
         created(res, appointment, message);
     },
 );
+
+export const payosWebhook = handleAsync(async (req: Request, res: Response) => {
+    const result = await invoiceSvc.confirmPayosPayment(req.body);
+    res.status(200).json({ success: true, ...result });
+});

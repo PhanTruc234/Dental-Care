@@ -1,18 +1,17 @@
-import { AppointmentStatus, Relationship } from "../../generated/prisma/enums.js";
+import { AppointmentStatus } from "../../generated/prisma/enums.js";
 import { prisma } from "../../shared/configs/prisma.js";
+import { notifyAppointmentByEmail } from "../../shared/services/appointment-email.service.js";
 import { AuditAction, writeAudit } from "../../shared/services/audit.service.js";
 import { BadRequestError, ConflictError } from "../../shared/utils/AppError.js";
-import { nextPatientCode } from "../../shared/utils/patient-code.js";
 import type { RequestContext } from "../../shared/utils/request-context.js";
-import { normalizeName } from "../../shared/utils/text.js";
 import { withUniqueCodeRetry } from "../../shared/utils/unique-code.js";
 import {
-    findOverlaps, getAvailableSlots, isOverlapViolation, validateSlot,
+    findOverlaps, getAvailableSlotsForDentist, isOverlapViolation, validateSlot,
 } from "../appointment/appointment.service.js";
+import { createPatientRecord } from "../patient/patient.service.js";
+import type { DentistIdParams, SlotsQuery } from "../portal/portal.schema.js";
 import { listBookableDentists } from "../portal/portal.service.js";
 import type { GuestBookingBody } from "./public.schema.js";
-import type { DentistIdParams, SlotsQuery } from "../portal/portal.schema.js";
-import { createPatientRecord } from "../patient/patient.service.js";
 
 const { PENDING, CONFIRMED, CHECKED_IN } = AppointmentStatus;
 const GENERAL_DURATION = 30;
@@ -41,7 +40,12 @@ const shapeGuest = (a: {
 });
 export const publicDentists = () => listBookableDentists();
 export const publicSlots = ({ dentistId }: DentistIdParams, { date }: SlotsQuery) =>
-    getAvailableSlots({ dentistId, date, duration: GENERAL_DURATION, step: SLOT_STEP });
+    getAvailableSlotsForDentist({
+        dentistId,
+        date,
+        duration: GENERAL_DURATION,
+        step: SLOT_STEP,
+    });
 
 export const createGuestBooking = async (data: GuestBookingBody, context: RequestContext = {}) => {
     if (data.scheduledAt.getTime() <= Date.now()) {
@@ -97,9 +101,10 @@ export const createGuestBooking = async (data: GuestBookingBody, context: Reques
         newValue: { guest: true, bookerEmail: data.bookerEmail, dentistId, scheduledAt: data.scheduledAt },
         context,
     });
+    await notifyAppointmentByEmail(appt.appointmentId, "PENDING");
 
     return {
-        message: "Đặt lịch thành công. Phòng khám sẽ gọi xác nhận. Đăng ký tài khoản bằng email này để xem lại lịch của bạn.",
+        message: "Đặt lịch thành công. Vui lòng kiểm tra email; phòng khám sẽ gửi tiếp khi lịch được xác nhận.",
         appointment: shapeGuest(appt),
     };
 };

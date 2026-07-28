@@ -10,18 +10,18 @@ import * as svc from "./appointment.service.js";
 
 export const listAppointments = handleAsync(
     async (req: Request<unknown, unknown, unknown, ListAppointmentsQuery>, res: Response) => {
-        ok(res, await svc.listAppointments(req.query));
+        ok(res, await svc.listAppointments(req.user!.id, req.user!.role, req.query));
     },
 );
 
 export const availableSlots = handleAsync(
     async (req: Request<unknown, unknown, unknown, AvailableSlotsQuery>, res: Response) => {
-        ok(res, await svc.getAvailableSlots(req.query));
+        ok(res, await svc.getAvailableSlots(req.user!.id, req.user!.role, req.query));
     },
 );
 export const getAppointment = handleAsync(
     async (req: Request<AppointmentIdParams>, res: Response) => {
-        ok(res, await svc.getAppointment(req.params));
+        ok(res, await svc.getAppointment(req.user!.id, req.user!.role, req.params));
     },
 );
 export const createAppointment = handleAsync(

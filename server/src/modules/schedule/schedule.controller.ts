@@ -10,13 +10,13 @@ import * as svc from "./schedule.service.js";
 
 export const listSchedules = handleAsync(
     async (req: Request<unknown, unknown, unknown, ListSchedulesQuery>, res: Response) => {
-        ok(res, await svc.listSchedules(req.query));
+        ok(res, await svc.listSchedules(req.user!.id, req.user!.role, req.query));
     },
 );
 
 export const getSchedule = handleAsync(
     async (req: Request<ScheduleIdParams>, res: Response) => {
-        ok(res, await svc.getSchedule(req.params));
+        ok(res, await svc.getSchedule(req.user!.id, req.user!.role, req.params));
     },
 );
 
