@@ -25,7 +25,6 @@ const bundledFontDir = path.resolve(moduleDir, "../../../assets/fonts");
 const firstExisting = (candidates: string[]) =>
     candidates.find((candidate) => existsSync(candidate));
 
-// Prefer bundled fonts in production, then common Unicode fonts on Windows/Linux.
 const regularFontPath = firstExisting([
     path.join(bundledFontDir, "Roboto-Regular.ttf"),
     "C:\\Windows\\Fonts\\arial.ttf",

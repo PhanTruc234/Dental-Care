@@ -9,7 +9,6 @@ import { CreateStaffBody, ListStaffQuery, StaffIdParams, UpdateStaffBody } from 
 const router = Router();
 router.use(verifyUser);
 
-// Đọc: mọi nhân viên. Lễ tân cần xem danh sách nha sĩ để đặt lịch (GĐ 5).
 const anyStaff = requireRole(Role.ADMIN, Role.DENTIST, Role.RECEPTIONIST, Role.ASSISTANT);
 
 router.get("/", anyStaff, validate({ query: ListStaffQuery }), staffController.listStaff);

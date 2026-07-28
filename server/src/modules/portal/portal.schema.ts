@@ -18,8 +18,6 @@ export const MyAppointmentIdParams = z.object({
     appointmentId: z.string().uuid("appointmentId không hợp lệ"),
 }).openapi("MyAppointmentIdParams");
 
-// Bệnh nhân đặt khám tổng quát: chọn slot (scheduleId + giờ) + mô tả triệu chứng.
-// Không chọn dịch vụ - phòng khám gán khi khám.
 export const BookAppointmentBody = z.object({
     scheduleId: z.string().uuid("scheduleId không hợp lệ"),
     scheduledAt: z.coerce.date().openapi({ example: "2026-08-20T09:00:00+07:00" }),

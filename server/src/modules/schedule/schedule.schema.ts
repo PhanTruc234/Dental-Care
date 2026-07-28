@@ -108,7 +108,7 @@ export const CopySchedulesBody = z.object({
     sourceFrom: workDate,
     sourceTo: workDate,
     targetFrom: workDate.openapi({ description: "Ngày đầu của kỳ đích" }),
-    staffId: z.string().uuid().optional(), // bỏ trống = copy cả phòng
+    staffId: z.string().uuid().optional(),
 }).refine((v) => v.sourceFrom <= v.sourceTo, { message: "sourceFrom phải <= sourceTo", path: ["sourceFrom"] })
     .refine((v) => {
         const days = (Date.parse(`${v.sourceTo}T00:00:00Z`) - Date.parse(`${v.sourceFrom}T00:00:00Z`)) / 86_400_000;

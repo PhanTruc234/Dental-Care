@@ -104,7 +104,6 @@ export const bulkCreateSchedules = async (
     const { staffId, dates, shifts, note } = data;
     await assertStaffActive(staffId);
 
-    // Tích Descartes ngày × ca
     const rows = dates.flatMap((d) =>
         shifts.map((shift) => {
             const { startTime, endTime } = shiftTimes(d, shift);
@@ -113,7 +112,6 @@ export const bulkCreateSchedules = async (
     );
     const requested = rows.length;
 
-    // skipDuplicates: bỏ qua ca đã tồn tại thay vì nổ toàn bộ.
     const result = await prisma.staffSchedule.createMany({ data: rows, skipDuplicates: true });
     const created = result.count;
     const skipped = requested - created;
@@ -194,7 +192,6 @@ export const deleteSchedule = async (
         },
     });
     if (!s) throw new NotFoundError("Không tìm thấy ca làm việc");
-    // Ca đã có lịch hẹn (GĐ5) hoặc đã chấm công (GĐ9) thì xoá sẽ mất dữ liệu tham chiếu.
     if (s._count.appointments > 0) {
         throw new BadRequestError(`Ca này đã có ${s._count.appointments} lịch hẹn, không thể xoá`);
     }
@@ -232,7 +229,6 @@ export const copySchedules = async (
     }
 
     const rows = source.map((s) => {
-        // workDate đọc về là midnight UTC; +offset (bội số nguyên của ngày) vẫn midnight UTC.
         const newDateStr = new Date(s.workDate.getTime() + offsetMs).toISOString().slice(0, 10);
         const { startTime, endTime } = shiftTimes(newDateStr, s.shift);
         return {

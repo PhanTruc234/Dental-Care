@@ -27,14 +27,14 @@ export function AttendanceScannerDialog({ open, onClose }: { open: boolean; onCl
     scannerRef.current = null
     if (!scanner) return
     try {
-      if (scanner.isScanning) await scanner.stop()
+      if (scanner.isScanning) {
+        await scanner.stop()
+      }
     } catch {
-      // Camera may already be released by the browser.
     }
     try {
       scanner.clear()
     } catch {
-      // Reader DOM may already be unmounted.
     }
   }, [])
 

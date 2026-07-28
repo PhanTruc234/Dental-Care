@@ -14,15 +14,26 @@ export const getAppointment = async (id: string) => {
   const res = await axiosClient.get<Envelope<AppointmentItem>>(`${BASE}/${id}`)
   return res.data.data
 }
-
-const action = async (id: string, name: string) => {
-  const res = await axiosClient.post<Envelope<AppointmentItem>>(`${BASE}/${id}/${name}`)
+export const confirmAppointment = async (id: string) => {
+  const res = await axiosClient.post<Envelope<AppointmentItem>>(`${BASE}/${id}/confirm`)
   return res.data.data
 }
-export const confirmAppointment = (id: string) => action(id, 'confirm')
-export const checkInAppointment = (id: string) => action(id, 'check-in')
-export const completeAppointment = (id: string) => action(id, 'complete')
-export const noShowAppointment = (id: string) => action(id, 'no-show')
+
+export const checkInAppointment = async (id: string) => {
+  const res = await axiosClient.post<Envelope<AppointmentItem>>(`${BASE}/${id}/check-in`)
+  return res.data.data
+}
+
+export const completeAppointment = async (id: string) => {
+  const res = await axiosClient.post<Envelope<AppointmentItem>>(`${BASE}/${id}/complete`)
+  return res.data.data
+}
+
+export const noShowAppointment = async (id: string) => {
+  const res = await axiosClient.post<Envelope<AppointmentItem>>(`${BASE}/${id}/no-show`)
+  return res.data.data
+}
+
 
 export const cancelAppointment = async (id: string, cancelReason: string) => {
   const res = await axiosClient.post<Envelope<AppointmentItem>>(`${BASE}/${id}/cancel`, { cancelReason })

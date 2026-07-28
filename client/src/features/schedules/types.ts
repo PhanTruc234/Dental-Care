@@ -18,7 +18,6 @@ export const SHIFT_HOURS: Record<Shift, string> = {
   EVENING: '18:00–21:00',
 }
 
-// Cách nhập lịch: theo ca cố định hoặc theo khoảng giờ tự chọn
 export const SCHEDULE_MODES = { SHIFT: 'SHIFT', CUSTOM: 'CUSTOM' } as const
 export type ScheduleMode = (typeof SCHEDULE_MODES)[keyof typeof SCHEDULE_MODES]
 

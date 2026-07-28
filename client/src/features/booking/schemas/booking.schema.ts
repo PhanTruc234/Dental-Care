@@ -6,7 +6,7 @@ const email = z.string().email('Email không hợp lệ')
 
 export const bookingSchema = z
   .object({
-    isForOther: z.boolean(), // tick "đặt hộ"
+    isForOther: z.boolean(),
     dentistId: z.string().uuid('Vui lòng chọn bác sĩ'),
     date: z.string().min(1, 'Chọn ngày khám'),
     scheduleId: z.string().min(1, 'Chọn khung giờ'),

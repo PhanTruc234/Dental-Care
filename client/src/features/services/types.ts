@@ -5,7 +5,7 @@ export type ServiceItem = {
   description: string | null
   price: number
   duration: number
-  commissionRate: number // 0..1
+  commissionRate: number
   isActive: boolean
   category: { serviceCategoryId: string; name: string }
 }

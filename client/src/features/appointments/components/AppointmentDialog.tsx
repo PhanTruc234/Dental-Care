@@ -25,11 +25,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   )
 }
 
-export function AppointmentDialog({
-  appointment: a,
-  canManage,
-  onClose,
-}: {
+export function AppointmentDialog({ appointment: a, canManage, onClose, }: {
   appointment: AppointmentItem | null
   canManage: boolean
   onClose: () => void
@@ -89,8 +85,6 @@ export function AppointmentDialog({
           {a.note && <Row label="Ghi chú" value={a.note} />}
           {a.cancelReason && <Row label="Lý do huỷ" value={a.cancelReason} />}
         </div>
-
-        {/* Huỷ: nhập lý do */}
         {mode === 'cancel' && (
           <div className="space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
             <label className="text-sm font-medium">Lý do huỷ *</label>
@@ -112,8 +106,6 @@ export function AppointmentDialog({
             </div>
           </div>
         )}
-
-        {/* Đổi lịch: chọn ngày + khung giờ mới */}
         {mode === 'reschedule' && (
           <div className="space-y-2 rounded-lg border p-3">
             <div className="flex items-center gap-2 text-sm font-medium">
@@ -150,8 +142,6 @@ export function AppointmentDialog({
             </div>
           </div>
         )}
-
-        {/* Nút thao tác theo trạng thái */}
         {mode === 'view' && canManage && (
           <div className="flex flex-wrap justify-end gap-2 pt-1">
             {s === 'PENDING' && (
@@ -161,7 +151,7 @@ export function AppointmentDialog({
             )}
             {s === 'CONFIRMED' && (
               <button onClick={() => checkIn.mutate(a.appointmentId, { onSuccess: done('Đã nhận khách'), onError: fail })} disabled={checkIn.isPending} className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60">
-                Nhận khách (đã đến)
+                Nhận khách
               </button>
             )}
             {s === 'CHECKED_IN' && (

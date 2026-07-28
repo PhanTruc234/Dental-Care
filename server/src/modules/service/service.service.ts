@@ -132,8 +132,6 @@ export const updateService = async (actorId: string, { serviceId }: ServiceIdPar
         await assertCategoryExists(prisma, data.serviceCategoryId);
     }
 
-    // Đổi tên hoặc đổi danh mục thì kiểm lại trùng tên - dùng giá trị hiệu lực
-    // (giá trị mới nếu có trong body, ngược lại giữ giá trị hiện tại).
     if (data.name !== undefined || data.serviceCategoryId !== undefined) {
         await assertNameUniqueInCategory(
             prisma,

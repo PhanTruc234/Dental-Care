@@ -9,7 +9,6 @@ export const useLogin = () => {
   const setUser = useAuthStore((s) => s.setUser)
   const navigate = useNavigate()
   return useMutation({
-    // Đăng nhập (set cookie) -> gọi /me để lấy tên hiển thị (login KHÔNG trả tên)
     mutationFn: async (payload: LoginPayload) => {
       await loginApi(payload)
       return meApi()

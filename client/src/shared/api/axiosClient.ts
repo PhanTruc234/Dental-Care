@@ -5,13 +5,12 @@ const BASE = import.meta.env.VITE_API_URL ?? '/api/v1'
 
 export const axiosClient = axios.create({
   baseURL: BASE,
-  withCredentials: true, // gửi cookie accessToken/refreshToken
+  withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 })
 
 type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean }
 
-// Không thử refresh cho chính các endpoint auth (tránh vòng lặp)
 const NO_REFRESH = ['/auth/login', '/auth/google', '/auth/register', '/auth/refresh-token']
 
 let refreshing = false
@@ -30,13 +29,10 @@ axiosClient.interceptors.response.use(
     const original = error.config as RetryConfig | undefined
     const status = error.response?.status
     const url = original?.url ?? ''
-
-    // 401 -> thử refresh 1 lần rồi lặp lại request gốc (single-flight)
     if (status === 401 && original && !original._retry && !NO_REFRESH.some((u) => url.includes(u))) {
       original._retry = true
 
       if (refreshing) {
-        // đang refresh: xếp hàng chờ, xong thì thử lại
         await new Promise<void>((resolve) => waiters.push(resolve))
         return axiosClient(original)
       }

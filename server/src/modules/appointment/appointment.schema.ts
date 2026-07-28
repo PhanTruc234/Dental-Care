@@ -14,10 +14,10 @@ export const AppointmentIdParams = z.object({
 
 export const CreateAppointmentBody = z.object({
     patientId: z.string().uuid("patientId không hợp lệ"),
-    scheduleId: z.string().uuid("scheduleId không hợp lệ"), // ca của bác sĩ; dentistId suy ra từ đây
+    scheduleId: z.string().uuid("scheduleId không hợp lệ"),
     scheduledAt: z.coerce.date().openapi({ example: "2026-07-28T09:00:00+07:00" }),
     serviceId: z.string().uuid().optional(),
-    duration: z.number().int().positive().max(480).optional(), // chỉ dùng khi KHÔNG có service
+    duration: z.number().int().positive().max(480).optional(),
     note: z.string().trim().max(500).optional(),
     bookerName: z.string().trim().min(2).max(200).optional(),
     bookerPhone: phone.optional(),
@@ -44,13 +44,10 @@ export const ListAppointmentsQuery = PaginationQuery.extend({
     to: isoDate.optional(),
 }).refine((v) => !(v.from && v.to) || v.from <= v.to, { message: "from phải <= to", path: ["from"] })
     .openapi("ListAppointmentsQuery");
-
-// Tìm khung giờ trống của một bác sĩ trong một ngày cho lịch hẹn dài `duration` phút.
 export const AvailableSlotsQuery = z.object({
     dentistId: z.string().uuid("dentistId không hợp lệ"),
     date: isoDate,
     duration: z.coerce.number().int().positive().max(480).default(30),
-    // bước nhảy giữa các mốc giờ đề xuất (phút)
     step: z.coerce.number().int().min(5).max(120).default(15),
 }).openapi("AvailableSlotsQuery");
 
@@ -70,7 +67,7 @@ const AppointmentItem = z.object({
     scheduleId: z.string().uuid(),
     scheduledAt: z.date(),
     duration: z.number(),
-    endAt: z.date(), // = scheduledAt + duration, tính ở service
+    endAt: z.date(),
     patient: z.object({
         patientId: z.string().uuid(), patientCode: z.string(),
         fullName: z.string(), phone: z.string().nullable(),

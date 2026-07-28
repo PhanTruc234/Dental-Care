@@ -110,7 +110,6 @@ export const listMyAppointments = async (userId: string, { status, upcoming }: M
 
 export const getMyAppointment = async (userId: string, { appointmentId }: MyAppointmentIdParams) => {
     const or = ownershipOr(await resolveIdentity(userId));
-    // Không thuộc về tôi -> 404, không lộ tồn tại.
     const a = or.length
         ? await prisma.appointment.findFirst({ where: { appointmentId, OR: or }, select: myAppointmentSelect })
         : null;
@@ -132,12 +131,10 @@ export const bookAppointment = async (
         throw new BadRequestError(`Bạn đang có ${activeCount} lịch chưa hoàn thành, tối đa ${MAX_ACTIVE}`);
     }
 
-    // Tái dùng logic validate ca + chống trùng của module appointment.
     const { dentistId, duration, end } = await validateSlot(
         data.scheduleId, data.scheduledAt, undefined, GENERAL_DURATION,
     );
 
-    // Trùng giờ -> báo chung, KHÔNG lộ danh tính bệnh nhân khác (khác cổng lễ tân).
     const overlaps = await findOverlaps(dentistId, data.scheduledAt, end);
     if (overlaps.length) {
         throw new ConflictError("Khung giờ này đã có người đặt, vui lòng chọn giờ khác");

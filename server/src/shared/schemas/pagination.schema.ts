@@ -1,6 +1,4 @@
-// Phải lấy z từ openapi/zod.js - đó là nơi chạy extendZodWithOpenApi().
-// Import thẳng từ "zod" hiện vẫn chạy nhờ envelope kéo theo side-effect đó,
-// nhưng chỉ cần đổi thứ tự import là .openapi() thành undefined lúc khởi động.
+
 import { envelope } from "../openapi/envelope.js";
 import { z } from "../openapi/zod.js";
 

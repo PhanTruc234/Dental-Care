@@ -6,13 +6,9 @@ const isoDate = z.string()
     .refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), "Ngày không hợp lệ");
 
 export const ListAuditLogsQuery = PaginationQuery.extend({
-    // Ai thực hiện. Bỏ trống = mọi người + cả hành động hệ thống (userId null).
     userId: z.string().uuid("userId không hợp lệ").optional(),
-    // Bảng bị tác động: "Patient", "Service", "User"...
     entity: z.string().trim().min(1).max(50).optional(),
-    // Một bản ghi cụ thể - xem toàn bộ lịch sử của nó.
     entityId: z.string().trim().min(1).max(100).optional(),
-    // Loại hành động: "LOGIN_FAILED", "SERVICE_UPDATED"...
     action: z.string().trim().min(1).max(50).optional(),
     from: isoDate.optional(),
     to: isoDate.optional(),
@@ -24,7 +20,7 @@ const AuditLogItem = z.object({
     action: z.string().openapi({ example: "SERVICE_UPDATED" }),
     entity: z.string().openapi({ example: "Service" }),
     entityId: z.string().nullable(),
-    // Người thực hiện - null với hành động của hệ thống (cron, migration).
+
     actor: z.object({
         userId: z.string().uuid(),
         email: z.string().email(),

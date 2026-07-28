@@ -14,7 +14,7 @@ export function AddPrescriptionDialog({ recordId, open, onClose }: { recordId: s
   const [quantity, setQuantity] = useState(1)
   const [dosage, setDosage] = useState('')
   const [instruction, setInstruction] = useState('')
-  const [allergy, setAllergy] = useState<string | null>(null) // cảnh báo dị ứng -> hỏi xác nhận
+  const [allergy, setAllergy] = useState<string | null>(null)
 
   useEffect(() => { if (open) { setMedicineId(''); setQuantity(1); setDosage(''); setInstruction(''); setAllergy(null) } }, [open])
 

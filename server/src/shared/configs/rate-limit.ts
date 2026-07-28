@@ -38,7 +38,6 @@ export const createLimiter = rateLimit({
     message: { message: 'Quá nhiều request tạo tài nguyên, thử lại sau 1 phút' },
 });
 
-// Đặt lịch guest là endpoint CÔNG KHAI (không đăng nhập) nên siết chặt hơn.
 export const guestBookingLimiter = rateLimit({
     ...commonConfig,
     windowMs: 60 * 60 * 1000,

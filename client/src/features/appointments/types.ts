@@ -17,7 +17,6 @@ export const STATUS_LABELS: Record<AppointmentStatus, string> = {
   NO_SHOW: 'Không đến',
 }
 
-// Màu event trên lịch (hex)
 export const STATUS_COLORS: Record<AppointmentStatus, string> = {
   PENDING: '#f59e0b',
   CONFIRMED: '#0d9488',
@@ -27,7 +26,6 @@ export const STATUS_COLORS: Record<AppointmentStatus, string> = {
   NO_SHOW: '#ef4444',
 }
 
-// Badge (tailwind) cho panel chi tiết
 export const STATUS_BADGE: Record<AppointmentStatus, string> = {
   PENDING: 'bg-amber-50 text-amber-600',
   CONFIRMED: 'bg-teal-50 text-teal-600',

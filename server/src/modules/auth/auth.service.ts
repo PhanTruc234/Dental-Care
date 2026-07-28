@@ -175,7 +175,6 @@ export const resendVerification = async ({ email }: ResendVerificationBody) => {
 }
 export const login = async (data: LoginBody, context: RequestContext = {}) => {
     const { email, password } = data
-    // Ghi email đã thử để phát hiện dò tài khoản. KHÔNG ghi mật khẩu.
     const auditFailure = (reason: string, userId?: string) =>
         writeAudit({
             action: AuditAction.LOGIN_FAILED,

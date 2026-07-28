@@ -7,11 +7,10 @@ export type BookableDentist = {
 export type Slot = {
   scheduleId: string
   shift: string
-  start: string // ISO
-  end: string // ISO
+  start: string
+  end: string
 }
 
-// SELF = tự đặt. Các quan hệ dưới đây là khi đặt hộ.
 export const RELATIONSHIPS = {
   FATHER: 'FATHER',
   MOTHER: 'MOTHER',

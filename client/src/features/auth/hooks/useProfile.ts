@@ -3,7 +3,6 @@ import { meApi } from '../api/auth.api'
 import { authKeys } from '../api/auth.keys'
 import { useAuthStore } from '../store/auth.store'
 
-// Lấy hồ sơ hiện tại (dùng khi cần đồng bộ lại role/profile từ server)
 export const useProfile = () => {
   const user = useAuthStore((s) => s.user)
   return useQuery({

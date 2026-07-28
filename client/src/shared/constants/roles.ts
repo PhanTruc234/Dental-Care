@@ -13,7 +13,6 @@ export const ROLES = {
 } as const
 export type Role = (typeof ROLES)[keyof typeof ROLES]
 
-// Nhân sự nội bộ (được vào /admin). PATIENT không thuộc nhóm này.
 export const STAFF_ROLES: Role[] = [ROLES.ADMIN, ROLES.DENTIST, ROLES.RECEPTIONIST, ROLES.ASSISTANT]
 export const isStaff = (role: Role) => STAFF_ROLES.includes(role)
 

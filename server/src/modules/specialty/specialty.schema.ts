@@ -12,8 +12,6 @@ export const CreateSpecialtyBody = z.object({
 
 export const UpdateSpecialtyBody = CreateSpecialtyBody.openapi("UpdateSpecialtyBody");
 
-// Không phân trang: danh mục chỉ vài chục dòng và frontend cần TOÀN BỘ
-// để đổ dropdown. Bỏ trống search thì trả về tất cả.
 export const ListSpecialtiesQuery = z.object({
     search: z.string().trim().min(1).max(100).optional()
         .openapi({ description: "Tìm theo tên hoặc mã chuyên khoa" }),
@@ -21,7 +19,6 @@ export const ListSpecialtiesQuery = z.object({
 
 const SpecialtyItem = z.object({
     specialtyId: z.string().uuid(),
-    // Sinh tự động phía server, client không gửi lên và không sửa được.
     code: z.string().openapi({ example: "SP001" }),
     name: z.string(),
     staffCount: z.number().openapi({ example: 3 }),

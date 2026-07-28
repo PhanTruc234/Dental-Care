@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import type { CreateStaffPayload, UpdateStaffPayload } from '../types'
 
-// Luật mật khẩu mạnh (khớp tempPassword của backend) — chỉ áp dụng khi TẠO mới
 const passwordRules: [RegExp, string][] = [
   [/.{8,}/, 'Tối thiểu 8 ký tự'],
   [/[a-z]/, 'Cần chữ thường'],
@@ -51,7 +50,7 @@ export const createValuesToPayload = (v: StaffFormValues): CreateStaffPayload =>
   hireDate: v.hireDate || undefined,
 })
 
-// SỬA -> chỉ hồ sơ + trạng thái (không email/password/role)
+
 export const updateValuesToPayload = (v: StaffFormValues): UpdateStaffPayload => ({
   fullName: v.fullName,
   gender: v.gender,

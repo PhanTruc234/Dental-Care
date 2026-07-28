@@ -68,7 +68,7 @@ export type CreateStaffPayload = {
   hireDate?: string
   specialtyIds?: string[]
 }
-// PATCH /staff — chỉ hồ sơ + trạng thái. KHÔNG có email/password/role.
+
 export type UpdateStaffPayload = {
   fullName?: string
   gender?: Gender

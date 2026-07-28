@@ -11,20 +11,14 @@ import {
 } from "./portal.schema.js";
 
 const router = Router();
-
-// Cổng bệnh nhân: chỉ role PATIENT. Mọi thao tác đều ràng buộc hồ sơ của chính họ
-// (resolvePatientId trong service), không đụng được lịch/hồ sơ người khác.
 router.use(verifyUser, requireRole(Role.PATIENT));
 
-// Chọn bác sĩ + xem giờ trống
 router.get("/dentists", ctrl.listDentists);
 router.get("/dentists/:dentistId/slots",
     validate({ params: DentistIdParams, query: SlotsQuery }), ctrl.dentistSlots);
 
-// Lịch của tôi
 router.get("/appointments", validate({ query: MyAppointmentsQuery }), ctrl.myAppointments);
 router.get("/appointments/:appointmentId", validate({ params: MyAppointmentIdParams }), ctrl.myAppointment);
-// Đặt lịch: giới hạn tần suất chống spam ở tầng HTTP (ngoài giới hạn 3 lịch active).
 router.post("/appointments", createLimiter, validate({ body: BookAppointmentBody }), ctrl.book);
 router.post("/appointments/:appointmentId/cancel",
     validate({ params: MyAppointmentIdParams, body: CancelMyBody }), ctrl.cancelMine);
