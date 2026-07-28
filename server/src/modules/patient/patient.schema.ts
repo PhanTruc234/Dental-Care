@@ -69,7 +69,6 @@ const PatientDetail = PatientListItem.extend({
     allergy: z.string().nullable(),
     note: z.string().nullable(),
     updatedAt: z.date(),
-    // Thống kê lịch hẹn - cảnh báo bệnh nhân hay bỏ hẹn ở màn đặt lịch.
     noShowCount: z.number().openapi({ example: 2 }),
     totalAppointments: z.number().openapi({ example: 8 }),
 }).openapi("PatientDetail");

@@ -13,7 +13,7 @@ import type {
 
 const candidateSelect = {
     patientId: true, patientCode: true, fullName: true,
-    phone: true, dob: true, gender: true,
+    phone: true, dob: true, gender: true, citizenId: true
 } satisfies Prisma.PatientSelect;
 
 const listSelect = {
@@ -28,11 +28,12 @@ const detailSelect = {
 
 const shapeList = (p: {
     patientId: string; patientCode: string; fullName: string; phone: string | null;
-    dob: Date | null; gender: string; userId: string | null; createdAt: Date; deletedAt: Date | null;
+    dob: Date | null; gender: string; userId: string | null; createdAt: Date; deletedAt: Date | null; citizenId: string | null
 }) => ({
     patientId: p.patientId,
     patientCode: p.patientCode,
     fullName: p.fullName,
+    citizenId: p.citizenId,
     phone: p.phone,
     dob: p.dob,
     gender: p.gender,
@@ -164,7 +165,7 @@ export const getPatient = async ({ patientId }: PatientIdParams) => {
     if (!p) {
         throw new NotFoundError("Không tìm thấy bệnh nhân");
     }
-    // Cảnh báo bỏ hẹn: hiện ở màn đặt lịch để lễ tân lưu ý bệnh nhân hay no-show.
+
     const [noShowCount, totalAppointments] = await Promise.all([
         prisma.appointment.count({ where: { patientId, status: "NO_SHOW" } }),
         prisma.appointment.count({ where: { patientId } }),

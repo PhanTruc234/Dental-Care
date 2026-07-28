@@ -8,9 +8,13 @@ export const env = {
     NODE_ENV: process.env.NODE_ENV || "development",
     PORT: process.env.PORT || "3000",
     LOG_LEVEL: process.env.LOG_LEVEL || "info",
-    JWT_SECRET: process.env.JWT_SECRET || "1IoksWkM/Co7Gd2yiBbE8eV12qektRbZh5GRl1/Qe4Q=",
+    JWT_SECRET:
+        process.env.JWT_SECRET ||
+        "1IoksWkM/Co7Gd2yiBbE8eV12qektRbZh5GRl1/Qe4Q=",
     JWT_EXPIRES_IN: (process.env.JWT_EXPIRES_IN || "15m") as ExpiresIn,
-    REFRESH_TOKEN_SECRET: process.env.REFRESH_TOKEN_SECRET || "0fpulpOlr33KBKKo1VijQeq5nVgyxKuGdeX2gJ4PpG0=",
+    REFRESH_TOKEN_SECRET:
+        process.env.REFRESH_TOKEN_SECRET ||
+        "0fpulpOlr33KBKKo1VijQeq5nVgyxKuGdeX2gJ4PpG0=",
     REFRESH_TOKEN_EXPIRES_IN: (process.env.REFRESH_TOKEN_EXPIRES_IN ||
         "7d") as ExpiresIn,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || "",
@@ -28,4 +32,35 @@ export const env = {
     SEED_ADMIN_EMAIL: process.env.SEED_ADMIN_EMAIL || "",
     SEED_ADMIN_PASSWORD: process.env.SEED_ADMIN_PASSWORD || "",
     SEED_ADMIN_NAME: process.env.SEED_ADMIN_NAME || "Quản trị viên",
+    MINIO_ENDPOINT: process.env.MINIO_ENDPOINT || "localhost",
+    MINIO_PORT: process.env.MINIO_PORT,
+    MINIO_USE_SSL: process.env.MINIO_USE_SSL,
+    MINIO_ACCESS_KEY: process.env.MINIO_ACCESS_KEY,
+    MINIO_SECRET_KEY: process.env.MINIO_SECRET_KEY,
+    MINIO_BUCKET: process.env.MINIO_BUCKET || "dental-attachments",
+    PAYOS_CLIENT_ID: process.env.PAYOS_CLIENT_ID || "e",
+    PAYOS_API_KEY: process.env.PAYOS_API_KEY || "e",
+    PAYOS_CHECKSUM_KEY: process.env.PAYOS_CHECKSUM_KEY || "d",
+    PAYOS_RETURN_URL:
+        process.env.PAYOS_RETURN_URL || "http://localhost:5173/payment/success",
+    PAYOS_CANCEL_URL:
+        process.env.PAYOS_CANCEL_URL || "http://localhost:5173/payment/cancel",
+    CLINIC_NAME: process.env.CLINIC_NAME || "PHÒNG KHÁM NHA KHOA DENTALCARE",
+    CLINIC_ADDRESS: process.env.CLINIC_ADDRESS || "256 Đặng Tiến Đông",
+    CLINIC_PHONE: process.env.CLINIC_PHONE || "0396205534",
+    APPOINTMENT_REMINDER_HOURS:
+        Number(process.env.APPOINTMENT_REMINDER_HOURS) || 24,
+    ATTENDANCE_QR_SECRET:
+        process.env.ATTENDANCE_QR_SECRET ||
+        process.env.JWT_SECRET ||
+        "attendance-qr-secret",
+    ATTENDANCE_QR_EXPIRES_MINUTES: 15,
+    ATTENDANCE_EARLY_CHECK_IN_MINUTES:
+        Number(process.env.ATTENDANCE_EARLY_CHECK_IN_MINUTES) || 60,
+    ATTENDANCE_LATE_GRACE_MINUTES:
+        Number(process.env.ATTENDANCE_LATE_GRACE_MINUTES) || 10,
+    ATTENDANCE_CHECK_OUT_WINDOW_MINUTES:
+        Number(process.env.ATTENDANCE_CHECK_OUT_WINDOW_MINUTES) || 10,
+    ATTENDANCE_DUPLICATE_SCAN_SECONDS:
+        Number(process.env.ATTENDANCE_DUPLICATE_SCAN_SECONDS) || 120,
 };

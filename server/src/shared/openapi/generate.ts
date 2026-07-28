@@ -14,6 +14,10 @@ import "../../modules/audit/audit.docs.js";
 import "../../modules/appointment/appointment.docs.js";
 import "../../modules/portal/portal.docs.js";
 import "../../modules/public/public.docs.js";
+import "../../modules/inventory/inventory.docs.js";
+import "../../modules/treatment/treatment.docs.js";
+import "../../modules/attendance/attendance.docs.js";
+// import "../../modules/invoice/invoice.docs.js";
 export function buildOpenApiDocument() {
     const generator = new OpenApiGeneratorV31(registry.definitions);
     return generator.generateDocument({

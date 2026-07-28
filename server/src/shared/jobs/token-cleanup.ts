@@ -16,10 +16,10 @@ export const startTokenCleanupJob = () => {
                     ],
                 },
             });
-            logger.info({ deleted: result.count }, "Đã dọn refresh token cũ");
+            logger.info({ deleted: result.count }, "Da don refresh token cu");
         } catch (err) {
-            logger.error({ err }, "Lỗi khi dọn refresh token");
+            logger.error({ err }, "Loi khi don refresh token");
         }
     });
-    logger.info("Đã bật cron dọn refresh token");
+    logger.info("Da bat cron don refresh token");
 };

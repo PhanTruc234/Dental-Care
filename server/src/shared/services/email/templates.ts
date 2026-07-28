@@ -1,5 +1,9 @@
 import { env } from "../../configs/dotenv.js";
-import type { EmailTemplate, NewDeviceLoginInfo } from "../../types/email.types.js";
+import type {
+    AppointmentEmailInfo,
+    EmailTemplate,
+    NewDeviceLoginInfo,
+} from "../../types/email.types.js";
 import { describeDevice } from "../../utils/user-agent.js";
 import { BRAND, escapeHtml, renderLayout, renderText } from "./layout.js";
 
@@ -89,8 +93,15 @@ export const passwordChangedEmail = (): EmailTemplate => ({
     ]),
 });
 
-export const newDeviceLoginEmail = ({ userAgent, ip, time }: NewDeviceLoginInfo): EmailTemplate => {
-    const timeStr = time.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false });
+export const newDeviceLoginEmail = ({
+    userAgent,
+    ip,
+    time,
+}: NewDeviceLoginInfo): EmailTemplate => {
+    const timeStr = time.toLocaleString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        hour12: false,
+    });
     const deviceLabel = describeDevice(userAgent);
     const secureUrl = `${env.CLIENT_URL}/forgot-password`;
 
@@ -102,11 +113,15 @@ export const newDeviceLoginEmail = ({ userAgent, ip, time }: NewDeviceLoginInfo)
             paragraphs: [
                 "Chúng tôi ghi nhận một lần đăng nhập từ thiết bị chưa từng sử dụng trước đây:",
                 `<strong>Thời gian:</strong> ${escapeHtml(timeStr)}<br>` +
-                `<strong>Địa chỉ IP:</strong> ${escapeHtml(ip)}<br>` +
-                `<strong>Thiết bị:</strong> ${escapeHtml(deviceLabel)}`,
+                    `<strong>Địa chỉ IP:</strong> ${escapeHtml(ip)}<br>` +
+                    `<strong>Thiết bị:</strong> ${escapeHtml(deviceLabel)}`,
                 "Nếu đây là bạn, bạn có thể bỏ qua email này.",
             ],
-            button: { label: "Bảo mật tài khoản", url: secureUrl, color: BRAND.danger },
+            button: {
+                label: "Bảo mật tài khoản",
+                url: secureUrl,
+                color: BRAND.danger,
+            },
             alert: "Nếu KHÔNG phải bạn, hãy đổi mật khẩu ngay để bảo vệ tài khoản.",
         }),
         text: renderText([
@@ -119,6 +134,138 @@ export const newDeviceLoginEmail = ({ userAgent, ip, time }: NewDeviceLoginInfo)
             "",
             "Nếu KHÔNG phải bạn, hãy đổi mật khẩu ngay:",
             secureUrl,
+        ]),
+    };
+};
+
+const appointmentDateParts = (scheduledAt: Date) => ({
+    date: scheduledAt.toLocaleDateString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        weekday: "long",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+    }),
+    time: scheduledAt.toLocaleTimeString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+    }),
+});
+
+const appointmentDetails = (info: AppointmentEmailInfo): string => {
+    const { date, time } = appointmentDateParts(info.scheduledAt);
+    return [
+        `<strong>Mã lịch hẹn:</strong> ${escapeHtml(info.appointmentId.slice(0, 8).toUpperCase())}`,
+        `<strong>Bệnh nhân:</strong> ${escapeHtml(info.patientName)}`,
+        `<strong>Bác sĩ:</strong> ${escapeHtml(info.dentistName)}`,
+        `<strong>Dịch vụ:</strong> ${escapeHtml(info.serviceName)}`,
+        `<strong>Thời gian:</strong> ${escapeHtml(time)}, ${escapeHtml(date)}`,
+        `<strong>Thời lượng dự kiến:</strong> ${info.duration} phút`,
+        `<strong>Địa điểm:</strong> ${escapeHtml(env.CLINIC_ADDRESS)}`,
+    ].join("<br>");
+};
+
+const appointmentTextDetails = (info: AppointmentEmailInfo): string[] => {
+    const { date, time } = appointmentDateParts(info.scheduledAt);
+    return [
+        `Mã lịch hẹn: ${info.appointmentId.slice(0, 8).toUpperCase()}`,
+        `Bệnh nhân: ${info.patientName}`,
+        `Bác sĩ: ${info.dentistName}`,
+        `Dịch vụ: ${info.serviceName}`,
+        `Thời gian: ${time}, ${date}`,
+        `Thời lượng dự kiến: ${info.duration} phút`,
+        `Địa điểm: ${env.CLINIC_ADDRESS}`,
+        `Điện thoại phòng khám: ${env.CLINIC_PHONE}`,
+    ];
+};
+
+export const appointmentPendingEmail = (
+    info: AppointmentEmailInfo,
+): EmailTemplate => ({
+    subject: `[${env.APP_NAME}] Đã tiếp nhận yêu cầu đặt lịch`,
+    html: renderLayout({
+        heading: "Yêu cầu đặt lịch đã được tiếp nhận",
+        preheader:
+            "Lịch hẹn của bạn đang ở trạng thái chờ phòng khám xác nhận.",
+        paragraphs: [
+            `Xin chào <strong>${escapeHtml(info.recipientName)}</strong>,`,
+            "Phòng khám đã tiếp nhận yêu cầu đặt lịch của bạn. Lịch hẹn hiện đang ở trạng thái <strong>Chờ xác nhận</strong>.",
+            appointmentDetails(info),
+            "Chúng tôi sẽ gửi thêm email ngay khi lịch hẹn được xác nhận.",
+        ],
+        footnotes: [
+            `Cần hỗ trợ, vui lòng liên hệ <strong>${escapeHtml(env.CLINIC_PHONE)}</strong>.`,
+        ],
+    }),
+    text: renderText([
+        `Xin chào ${info.recipientName},`,
+        "",
+        "Phòng khám đã tiếp nhận yêu cầu đặt lịch của bạn.",
+        "Trạng thái: Chờ xác nhận.",
+        "",
+        ...appointmentTextDetails(info),
+        "",
+        "Chúng tôi sẽ gửi thêm email ngay khi lịch hẹn được xác nhận.",
+    ]),
+});
+
+export const appointmentConfirmedEmail = (
+    info: AppointmentEmailInfo,
+): EmailTemplate => ({
+    subject: `[${env.APP_NAME}] Lịch hẹn đã được xác nhận`,
+    html: renderLayout({
+        heading: "Lịch hẹn đã được xác nhận",
+        preheader: "Phòng khám đã xác nhận lịch khám của bạn.",
+        paragraphs: [
+            `Xin chào <strong>${escapeHtml(info.recipientName)}</strong>,`,
+            "Lịch hẹn của bạn đã được phòng khám <strong>xác nhận</strong>.",
+            appointmentDetails(info),
+            "Vui lòng có mặt trước giờ hẹn khoảng 10 phút để hoàn tất thủ tục.",
+        ],
+        footnotes: [
+            `Nếu cần thay đổi lịch, vui lòng liên hệ sớm qua số <strong>${escapeHtml(env.CLINIC_PHONE)}</strong>.`,
+        ],
+    }),
+    text: renderText([
+        `Xin chào ${info.recipientName},`,
+        "",
+        "Lịch hẹn của bạn đã được phòng khám xác nhận.",
+        "",
+        ...appointmentTextDetails(info),
+        "",
+        "Vui lòng có mặt trước giờ hẹn khoảng 10 phút để hoàn tất thủ tục.",
+    ]),
+});
+
+export const appointmentReminderEmail = (
+    info: AppointmentEmailInfo,
+): EmailTemplate => {
+    const { date, time } = appointmentDateParts(info.scheduledAt);
+    return {
+        subject: `[${env.APP_NAME}] Nhắc lịch khám lúc ${time}, ${date}`,
+        html: renderLayout({
+            heading: "Nhắc lịch khám sắp tới",
+            preheader: `Bạn có lịch khám lúc ${time}, ${date}.`,
+            paragraphs: [
+                `Xin chào <strong>${escapeHtml(info.recipientName)}</strong>,`,
+                "Đây là email nhắc lịch khám sắp tới của bạn:",
+                appointmentDetails(info),
+                "Vui lòng có mặt trước giờ hẹn khoảng 10 phút. Chúc bạn có một buổi thăm khám thuận lợi.",
+            ],
+            footnotes: [
+                `Nếu không thể đến, vui lòng báo sớm cho phòng khám qua số <strong>${escapeHtml(env.CLINIC_PHONE)}</strong>.`,
+            ],
+        }),
+        text: renderText([
+            `Xin chào ${info.recipientName},`,
+            "",
+            "Đây là email nhắc lịch khám sắp tới của bạn:",
+            "",
+            ...appointmentTextDetails(info),
+            "",
+            "Vui lòng có mặt trước giờ hẹn khoảng 10 phút.",
         ]),
     };
 };

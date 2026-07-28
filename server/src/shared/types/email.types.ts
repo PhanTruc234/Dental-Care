@@ -30,3 +30,13 @@ export type NewDeviceLoginInfo = {
     ip: string;
     time: Date;
 }
+
+export type AppointmentEmailInfo = {
+    appointmentId: string;
+    recipientName: string;
+    patientName: string;
+    dentistName: string;
+    scheduledAt: Date;
+    duration: number;
+    serviceName: string;
+}

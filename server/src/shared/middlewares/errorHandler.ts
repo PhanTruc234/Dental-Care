@@ -2,15 +2,10 @@ import type { ErrorRequestHandler, RequestHandler } from "express";
 import { Prisma } from "../../generated/prisma/client.js";
 import { AppError, BadRequestError, ConflictError, NotFoundError, UnauthorizedError } from "../utils/AppError.js";
 import { env } from "../configs/dotenv.js";
+import multer from "multer";
 
 const handleJWTError = () => new UnauthorizedError("Token không hợp lệ");
 const handleJWTExpired = () => new UnauthorizedError("Token đã hết hạn");
-
-/**
- * Với @prisma/adapter-pg (Prisma 7), err.meta.target là UNDEFINED - tên cột chỉ
- * nằm trong message: "Unique constraint failed on the fields: (`phone`)".
- * Đọc meta.target trước để tương thích driver khác, rồi rơi về parse message.
- */
 const conflictFields = (err: Prisma.PrismaClientKnownRequestError): string[] => {
     const target = err.meta?.target;
     if (Array.isArray(target)) return target.map(String);
@@ -63,7 +58,9 @@ export const globalErrorHandler: ErrorRequestHandler = (err, req, res, _next,) =
     if (err instanceof Prisma.PrismaClientKnownRequestError) {
         error = handlePrismaError(err) ?? err;
     }
-
+    if (err instanceof multer.MulterError) {
+        error = new BadRequestError(err.code === "LIMIT_FILE_SIZE" ? "File quá lớn (tối đa 10MB)" : "Lỗi tải file");
+    }
     const isAppError = error instanceof AppError;
     const statusCode = isAppError ? error.statusCode : 500;
     const isOperational = isAppError && error.isOperational;

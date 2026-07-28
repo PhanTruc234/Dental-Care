@@ -13,6 +13,10 @@ import auditRoute from "../modules/audit/audit.route.js";
 import appointmentRoute from "../modules/appointment/appointment.route.js";
 import portalRoute from "../modules/portal/portal.route.js";
 import publicRoute from "../modules/public/public.route.js";
+import inventoryRoute from "../modules/inventory/inventory.route.js";
+import treatmentRoute from "../modules/treatment/treatment.route.js";
+import invoiceRoute from "../modules/invoice/invoice.route.js";
+import attendanceRoute from "../modules/attendance/attendance.route.js";
 const router = Router()
 router.use("/auth", authRoute)
 router.use("/users", userRoute);
@@ -28,4 +32,8 @@ router.use("/audit-logs", auditRoute);
 router.use("/appointments", appointmentRoute);
 router.use("/me", portalRoute);
 router.use("/public", publicRoute);
+router.use("/inventories", inventoryRoute);
+router.use("/treatments", treatmentRoute);
+router.use("/invoices", invoiceRoute);
+router.use("/attendance", attendanceRoute);
 export default router

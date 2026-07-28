@@ -25,6 +25,7 @@ export const CreateStaffBody = z.object({
     phone: z.string().trim().regex(/^0\d{9}$/, "Số điện thoại không hợp lệ").optional(),
     citizenId: z.string().trim().regex(/^\d{12}$/, "CCCD phải 12 chữ số").optional(),
     dob: z.coerce.date().optional(),
+    status: z.nativeEnum(StaffStatus).optional().default(StaffStatus.ACTIVE),
     address: z.string().trim().max(300).optional(),
     hireDate: z.coerce.date().optional(),
     specialtyIds: z.array(z.string().uuid()).max(10).optional(),

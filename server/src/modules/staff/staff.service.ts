@@ -58,7 +58,23 @@ export const createStaff = async (actorId: string, data: CreateStaffBody, contex
     }
 
     const passwordHash = await hashPassword(password);
+    if (profile.citizenId) {
+        const existCitizenId = await prisma.staff.findUnique({
+            where: { citizenId: profile.citizenId },
+        });
 
+        if (existCitizenId) {
+            throw new ConflictError("CCCD đã được sử dụng");
+        }
+    }
+    if (profile.phone) {
+        const existPhone = await prisma.staff.findUnique({
+            where: { phone: profile.phone }
+        })
+        if (existPhone) {
+            throw new ConflictError("Số điện thoại đã được sử dụng");
+        }
+    }
     const staff = await withUniqueCodeRetry("employee_code", "Không tạo được mã nhân viên, vui lòng thử lại", () => prisma.$transaction(async (tx) => {
         if (specialtyIds.length) {
             await assertSpecialtiesExist(tx, specialtyIds);
@@ -150,7 +166,7 @@ export const getStaff = async ({ staffId }: StaffIdParams) => {
 };
 
 export const updateStaff = async (actorId: string, { staffId }: StaffIdParams, data: UpdateStaffBody, context: RequestContext = {}) => {
-    const { specialtyIds, ...profile } = data;
+    const { citizenId, phone, specialtyIds, ...profile } = data;
 
     const current = await prisma.staff.findFirst({
         where: { staffId, user: { deletedAt: null } },
@@ -159,7 +175,23 @@ export const updateStaff = async (actorId: string, { staffId }: StaffIdParams, d
     if (!current) {
         throw new NotFoundError("Không tìm thấy nhân viên");
     }
+    if (citizenId) {
+        const existCitizenId = await prisma.staff.findUnique({
+            where: { citizenId },
+        });
 
+        if (existCitizenId) {
+            throw new ConflictError("CCCD đã được sử dụng");
+        }
+    }
+    if (phone) {
+        const existPhone = await prisma.staff.findUnique({
+            where: { phone }
+        })
+        if (existPhone) {
+            throw new ConflictError("Số điện thoại đã được sử dụng");
+        }
+    }
     const staff = await prisma.$transaction(async (tx) => {
         if (specialtyIds) {
             if (specialtyIds.length) {
