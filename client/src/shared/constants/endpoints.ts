@@ -1,0 +1,28 @@
+export const ENDPOINTS = {
+  AUTH: {
+    LOGIN: '/auth/login',
+    REGISTER: '/auth/register',
+    GOOGLE: '/auth/google',
+    REFRESH: '/auth/refresh-token',
+    LOGOUT: '/auth/logout',
+    ME: '/auth/me',
+  },
+  PATIENTS: '/patients',
+  APPOINTMENTS: '/appointments',
+  TREATMENTS: '/treatments',
+  INVOICES: '/invoices',
+  INVENTORY: '/inventories',
+  MEDICINES: '/medicines',
+  MANUFACTURERS: '/manufacturers',
+  SERVICES: '/services',
+  SERVICE_CATEGORIES: '/service-categories',
+  STAFF: '/staff',
+  SCHEDULES: '/schedules',
+  AUDIT: '/audit-logs',
+  ATTENDANCE: '/attendance',
+  PUBLIC: {
+    DENTISTS: '/public/dentists',
+    SLOTS: (dentistId: string) => `/public/dentists/${dentistId}/slots`,
+    APPOINTMENTS: '/public/appointments',
+  },
+} as const
