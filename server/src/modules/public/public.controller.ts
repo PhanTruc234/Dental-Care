@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
-import { handleAsync } from "../../shared/utils/handleAsync.js";
-import { created, ok } from "../../shared/utils/response.js";
-import { requestContext } from "../../shared/utils/request-context.js";
+import { handleAsync } from "@/shared/utils/handleAsync.js";
+import { created, ok } from "@/shared/utils/response.js";
+import { requestContext } from "@/shared/utils/request-context.js";
 import type { GuestBookingBody } from "./public.schema.js";
 import type { DentistIdParams, SlotsQuery } from "../portal/portal.schema.js";
 import * as svc from "./public.service.js";

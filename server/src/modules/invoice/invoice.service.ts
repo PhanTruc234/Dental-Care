@@ -1,18 +1,18 @@
-import { Prisma } from "../../generated/prisma/client.js";
+import { Prisma } from "@/generated/prisma/client.js";
 import {
     InvoiceItemType, InvoiceStatus, PaymentLinkStatus, PaymentMethod,
     StockTransactionType, TreatmentStatus,
-} from "../../generated/prisma/enums.js";
-import { env } from "../../shared/configs/dotenv.js";
-import { logger } from "../../shared/configs/logger.js";
-import { prisma } from "../../shared/configs/prisma.js";
-import { AuditAction, writeAudit } from "../../shared/services/audit.service.js";
-import { buildInvoicePdf, type InvoicePdfItem } from "../../shared/services/invoice-pdf.service.js";
-import { createPayosLink, payos, verifyPayosWebhook } from "../../shared/services/payos.service.js";
-import { downloadFile, uploadFile } from "../../shared/services/storage.service.js";
-import { BadRequestError, ConflictError, NotFoundError } from "../../shared/utils/AppError.js";
-import { paginate, skipTake } from "../../shared/utils/paginate.js";
-import type { RequestContext } from "../../shared/utils/request-context.js";
+} from "@/generated/prisma/enums.js";
+import { env } from "@/shared/configs/dotenv.js";
+import { logger } from "@/shared/configs/logger.js";
+import { prisma } from "@/shared/configs/prisma.js";
+import { AuditAction, writeAudit } from "@/shared/services/audit.service.js";
+import { buildInvoicePdf, type InvoicePdfItem } from "@/shared/services/invoice-pdf.service.js";
+import { createPayosLink, payos, verifyPayosWebhook } from "@/shared/services/payos.service.js";
+import { downloadFile, uploadFile } from "@/shared/services/storage.service.js";
+import { BadRequestError, ConflictError, NotFoundError } from "@/shared/utils/AppError.js";
+import { paginate, skipTake } from "@/shared/utils/paginate.js";
+import type { RequestContext } from "@/shared/utils/request-context.js";
 import { deductStockFEFO } from "../inventory/inventory.service.js";
 import type {
     CancelInvoiceBody, CreateFromTreatmentBody, CreatePaymentLinkBody,

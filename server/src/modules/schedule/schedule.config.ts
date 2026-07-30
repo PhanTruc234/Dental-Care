@@ -1,4 +1,4 @@
-import { Shift } from "../../generated/prisma/enums.js";
+import { Shift } from "@/generated/prisma/enums.js";
 
 export const SHIFT_HOURS: Record<Shift, { start: string; end: string }> = {
     MORNING: { start: "08:00", end: "12:00" },

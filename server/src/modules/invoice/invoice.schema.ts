@@ -1,7 +1,7 @@
-import { InvoiceStatus, PaymentMethod } from "../../generated/prisma/enums.js";
-import { envelope } from "../../shared/openapi/envelope.js";
-import { z } from "../../shared/openapi/zod.js";
-import { PaginationQuery, pagedEnvelope } from "../../shared/schemas/pagination.schema.js";
+import { InvoiceStatus, PaymentMethod } from "@/generated/prisma/enums.js";
+import { envelope } from "@/shared/openapi/envelope.js";
+import { z } from "@/shared/openapi/zod.js";
+import { PaginationQuery, pagedEnvelope } from "@/shared/schemas/pagination.schema.js";
 
 const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày phải dạng YYYY-MM-DD");
 const money = z.number().nonnegative("Không được âm").max(9_999_999_999);

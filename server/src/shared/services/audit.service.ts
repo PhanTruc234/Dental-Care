@@ -1,4 +1,4 @@
-import { Prisma } from "../../generated/prisma/client.js";
+import { Prisma } from "@/generated/prisma/client.js";
 import { prisma } from "../configs/prisma.js";
 import { logger } from "../configs/logger.js";
 export const AuditAction = {

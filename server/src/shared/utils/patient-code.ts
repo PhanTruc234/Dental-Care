@@ -1,4 +1,4 @@
-import { Prisma } from "../../generated/prisma/client.js";
+import { Prisma } from "@/generated/prisma/client.js";
 export const nextPatientCode = async (tx: Prisma.TransactionClient) => {
     const last = await tx.patient.findFirst({
         orderBy: { patientCode: "desc" },

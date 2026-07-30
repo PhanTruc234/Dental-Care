@@ -1,9 +1,9 @@
 import { Router } from "express";
-import { Role } from "../../generated/prisma/enums.js";
-import { verifyUser } from "../../shared/middlewares/auth.middleware.js";
-import { requireRole } from "../../shared/middlewares/permission.middleware.js";
-import { validate } from "../../shared/middlewares/validate.js";
-import { createLimiter } from "../../shared/configs/rate-limit.js";
+import { Role } from "@/generated/prisma/enums.js";
+import { verifyUser } from "@/shared/middlewares/auth.middleware.js";
+import { requireRole } from "@/shared/middlewares/permission.middleware.js";
+import { validate } from "@/shared/middlewares/validate.js";
+import { createLimiter } from "@/shared/configs/rate-limit.js";
 import * as ctrl from "./portal.controller.js";
 import {
     BookAppointmentBody, CancelMyBody, DentistIdParams,

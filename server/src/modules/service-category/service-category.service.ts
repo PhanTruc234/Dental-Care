@@ -1,6 +1,6 @@
-import { Prisma } from "../../generated/prisma/client.js";
-import { prisma } from "../../shared/configs/prisma.js";
-import { BadRequestError, ConflictError, NotFoundError } from "../../shared/utils/AppError.js";
+import { Prisma } from "@/generated/prisma/client.js";
+import { prisma } from "@/shared/configs/prisma.js";
+import { BadRequestError, ConflictError, NotFoundError } from "@/shared/utils/AppError.js";
 import type {
     CreateServiceCategoryBody, ListServiceCategoriesQuery,
     ServiceCategoryIdParams, UpdateServiceCategoryBody,

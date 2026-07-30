@@ -1,6 +1,6 @@
-import { envelope } from "../../shared/openapi/envelope.js";
-import { z } from "../../shared/openapi/zod.js";
-import { PaginationQuery, pagedEnvelope } from "../../shared/schemas/pagination.schema.js";
+import { envelope } from "@/shared/openapi/envelope.js";
+import { z } from "@/shared/openapi/zod.js";
+import { PaginationQuery, pagedEnvelope } from "@/shared/schemas/pagination.schema.js";
 const money = z.number().nonnegative("Giá không được âm").max(9_999_999_999, "Giá vượt giới hạn");
 const commission = z.number().min(0, "Hoa hồng >= 0").max(1, "Hoa hồng tối đa 1 (100%)");
 

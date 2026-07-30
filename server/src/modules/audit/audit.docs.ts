@@ -1,6 +1,6 @@
-import { registry } from "../../shared/openapi/registry.js";
-import { ErrorResponse } from "../../shared/openapi/error.schema.js";
-import { z } from "../../shared/openapi/zod.js";
+import { registry } from "@/shared/openapi/registry.js";
+import { ErrorResponse } from "@/shared/openapi/error.schema.js";
+import { z } from "@/shared/openapi/zod.js";
 import { AuditLogsResponse, ListAuditLogsQuery } from "./audit.schema.js";
 
 const json = <T extends z.ZodTypeAny>(s: T) => ({ content: { "application/json": { schema: s } } });

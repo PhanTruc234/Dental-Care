@@ -1,10 +1,10 @@
-import { env } from "../../configs/dotenv.js";
+import { env } from "@/shared/configs/dotenv.js";
 import type {
     AppointmentEmailInfo,
     EmailTemplate,
     NewDeviceLoginInfo,
-} from "../../types/email.types.js";
-import { describeDevice } from "../../utils/user-agent.js";
+} from "@/shared/types/email.types.js";
+import { describeDevice } from "@/shared/utils/user-agent.js";
 import { BRAND, escapeHtml, renderLayout, renderText } from "./layout.js";
 
 const buildUrl = (path: string, token: string): string =>

@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { validate } from "../../shared/middlewares/validate.js";
-import { verifyUser } from "../../shared/middlewares/auth.middleware.js";
+import { validate } from "@/shared/middlewares/validate.js";
+import { verifyUser } from "@/shared/middlewares/auth.middleware.js";
 import * as authController from "./auth.controller.js";
 import {
     ChangePasswordBody,
@@ -13,7 +13,7 @@ import {
     SessionIdParams,
     VerifyEmailQuery,
 } from "./auth.schema.js";
-import { authLimiter, createLimiter, emailLimiter, refreshLimiter } from "../../shared/configs/rate-limit.js";
+import { authLimiter, createLimiter, emailLimiter, refreshLimiter } from "@/shared/configs/rate-limit.js";
 
 const router = Router();
 router.post("/register", createLimiter, validate({ body: RegisterBody }), authController.register);

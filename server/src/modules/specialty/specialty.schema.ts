@@ -1,5 +1,5 @@
-import { envelope } from "../../shared/openapi/envelope.js";
-import { z } from "../../shared/openapi/zod.js";
+import { envelope } from "@/shared/openapi/envelope.js";
+import { z } from "@/shared/openapi/zod.js";
 
 export const SpecialtyIdParams = z.object({
     specialtyId: z.string().uuid("specialtyId không hợp lệ"),

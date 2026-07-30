@@ -1,6 +1,6 @@
-import { registry } from "../../shared/openapi/registry.js";
-import { ErrorResponse } from "../../shared/openapi/error.schema.js";
-import { z } from "../../shared/openapi/zod.js";
+import { registry } from "@/shared/openapi/registry.js";
+import { ErrorResponse } from "@/shared/openapi/error.schema.js";
+import { z } from "@/shared/openapi/zod.js";
 import { MessageResponse } from "../auth/auth.schema.js";
 import {
     BulkCreateScheduleBody, BulkScheduleResponse, CopyScheduleResponse, CopySchedulesBody, CreateScheduleBody, ListSchedulesQuery,

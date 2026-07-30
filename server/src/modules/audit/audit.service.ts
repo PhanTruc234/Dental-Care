@@ -1,7 +1,7 @@
-import { Prisma } from "../../generated/prisma/client.js";
-import { prisma } from "../../shared/configs/prisma.js";
-import { paginate, skipTake } from "../../shared/utils/paginate.js";
-import { describeDevice } from "../../shared/utils/user-agent.js";
+import { Prisma } from "@/generated/prisma/client.js";
+import { prisma } from "@/shared/configs/prisma.js";
+import { paginate, skipTake } from "@/shared/utils/paginate.js";
+import { describeDevice } from "@/shared/utils/user-agent.js";
 import type { ListAuditLogsQuery } from "./audit.schema.js";
 
 const select = {

@@ -1,9 +1,9 @@
 import { Request, Response } from "express";
-import { handleAsync } from "../../shared/utils/handleAsync.js";
+import { handleAsync } from "@/shared/utils/handleAsync.js";
 import { AdjustStockBody, ExportStockBody, ImportBatchBody, MedicineIdParams, NearExpiryQuery, StockTransactionsQuery } from "./inventory.schema.js";
 import * as inv from "../inventory/inventory.service.js"
-import { requestContext } from "../../shared/utils/request-context.js";
-import { created, ok } from "../../shared/utils/response.js";
+import { requestContext } from "@/shared/utils/request-context.js";
+import { created, ok } from "@/shared/utils/response.js";
 export const importBatch = handleAsync(async (req: Request<unknown, unknown, ImportBatchBody>, res: Response) => {
     const { message, batch } = await inv.importBatch(req.user!.id, req.body, requestContext(req))
     created(res, batch, message);

@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { handleAsync } from "../../shared/utils/handleAsync.js";
-import { created, ok } from "../../shared/utils/response.js";
+import { handleAsync } from "@/shared/utils/handleAsync.js";
+import { created, ok } from "@/shared/utils/response.js";
 import type {
     CreateSpecialtyBody, ListSpecialtiesQuery, SpecialtyIdParams, UpdateSpecialtyBody,
 } from "./specialty.schema.js";

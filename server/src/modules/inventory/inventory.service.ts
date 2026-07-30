@@ -1,10 +1,10 @@
-import { Prisma } from "../../generated/prisma/client.js";
-import { StockTransactionType } from "../../generated/prisma/enums.js";
-import { prisma } from "../../shared/configs/prisma.js";
-import { AuditAction, writeAudit } from "../../shared/services/audit.service.js";
-import { BadRequestError, ConflictError, NotFoundError } from "../../shared/utils/AppError.js";
-import { paginate, skipTake } from "../../shared/utils/paginate.js";
-import { RequestContext } from "../../shared/utils/request-context.js";
+import { Prisma } from "@/generated/prisma/client.js";
+import { StockTransactionType } from "@/generated/prisma/enums.js";
+import { prisma } from "@/shared/configs/prisma.js";
+import { AuditAction, writeAudit } from "@/shared/services/audit.service.js";
+import { BadRequestError, ConflictError, NotFoundError } from "@/shared/utils/AppError.js";
+import { paginate, skipTake } from "@/shared/utils/paginate.js";
+import { RequestContext } from "@/shared/utils/request-context.js";
 import { AdjustStockBody, ExportStockBody, ImportBatchBody, MedicineIdParams, NearExpiryQuery, StockTransactionsQuery } from "./inventory.schema.js";
 
 const resolveStaffId = async (userId: string) => {

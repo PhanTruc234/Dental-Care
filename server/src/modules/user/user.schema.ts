@@ -1,7 +1,7 @@
-import { AuthProvider, Role, StaffStatus } from "../../generated/prisma/enums.js";
-import { envelope } from "../../shared/openapi/envelope.js";
-import { z } from "../../shared/openapi/zod.js";
-import { PaginationQuery, pagedEnvelope } from "../../shared/schemas/pagination.schema.js";
+import { AuthProvider, Role, StaffStatus } from "@/generated/prisma/enums.js";
+import { envelope } from "@/shared/openapi/envelope.js";
+import { z } from "@/shared/openapi/zod.js";
+import { PaginationQuery, pagedEnvelope } from "@/shared/schemas/pagination.schema.js";
 
 export const UserIdParams = z.object({
     userId: z.string().uuid("userId không hợp lệ"),

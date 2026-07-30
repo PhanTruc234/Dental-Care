@@ -1,14 +1,14 @@
 import crypto from "crypto";
-import { Prisma } from "../../generated/prisma/client.js";
-import { AppointmentStatus, Role, TreatmentStatus } from "../../generated/prisma/enums.js";
-import { prisma } from "../../shared/configs/prisma.js";
-import { AuditAction, writeAudit } from "../../shared/services/audit.service.js";
-import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../../shared/utils/AppError.js";
-import { paginate, skipTake } from "../../shared/utils/paginate.js";
-import type { RequestContext } from "../../shared/utils/request-context.js";
-import { normalizeName } from "../../shared/utils/text.js";
+import { Prisma } from "@/generated/prisma/client.js";
+import { AppointmentStatus, Role, TreatmentStatus } from "@/generated/prisma/enums.js";
+import { prisma } from "@/shared/configs/prisma.js";
+import { AuditAction, writeAudit } from "@/shared/services/audit.service.js";
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "@/shared/utils/AppError.js";
+import { paginate, skipTake } from "@/shared/utils/paginate.js";
+import type { RequestContext } from "@/shared/utils/request-context.js";
+import { normalizeName } from "@/shared/utils/text.js";
 import { deductStockFEFO } from "../inventory/inventory.service.js";
-import { deleteFile, getPresignedUrl, uploadFile } from "../../shared/services/storage.service.js";
+import { deleteFile, getPresignedUrl, uploadFile } from "@/shared/services/storage.service.js";
 import type {
     AddItemBody, AddPrescriptionBody, AttachmentIdParams, CreateRecordBody, ItemIdParams,
     ListRecordsQuery, PrescriptionIdParams, RecordIdParams, UpdateRecordBody, UploadAttachmentBody, VoidBody,

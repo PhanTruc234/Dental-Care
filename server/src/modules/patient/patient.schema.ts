@@ -1,7 +1,7 @@
-import { Gender } from "../../generated/prisma/enums.js";
-import { envelope } from "../../shared/openapi/envelope.js";
-import { z } from "../../shared/openapi/zod.js";
-import { PaginationQuery, pagedEnvelope } from "../../shared/schemas/pagination.schema.js";
+import { Gender } from "@/generated/prisma/enums.js";
+import { envelope } from "@/shared/openapi/envelope.js";
+import { z } from "@/shared/openapi/zod.js";
+import { PaginationQuery, pagedEnvelope } from "@/shared/schemas/pagination.schema.js";
 
 const phone = z.string().trim().regex(/^0\d{9}$/, "Số điện thoại không hợp lệ");
 const citizenId = z.string().trim().regex(/^\d{12}$/, "CCCD phải 12 chữ số");

@@ -1,6 +1,6 @@
-import { Shift } from "../../generated/prisma/enums.js";
-import { envelope } from "../../shared/openapi/envelope.js";
-import { z } from "../../shared/openapi/zod.js";
+import { Shift } from "@/generated/prisma/enums.js";
+import { envelope } from "@/shared/openapi/envelope.js";
+import { z } from "@/shared/openapi/zod.js";
 
 const MAX_RANGE_DAYS = 92;
 export enum ScheduleMode {

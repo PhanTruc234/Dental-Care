@@ -1,5 +1,5 @@
-import { envelope } from "../../shared/openapi/envelope.js";
-import { z } from "../../shared/openapi/zod.js";
+import { envelope } from "@/shared/openapi/envelope.js";
+import { z } from "@/shared/openapi/zod.js";
 
 export const ServiceCategoryIdParams = z.object({
     serviceCategoryId: z.string().uuid("serviceCategoryId không hợp lệ"),

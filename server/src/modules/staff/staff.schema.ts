@@ -1,7 +1,7 @@
-import { Gender, Role, StaffStatus } from "../../generated/prisma/enums.js";
-import { envelope } from "../../shared/openapi/envelope.js";
-import { z } from "../../shared/openapi/zod.js";
-import { PaginationQuery, pagedEnvelope } from "../../shared/schemas/pagination.schema.js";
+import { Gender, Role, StaffStatus } from "@/generated/prisma/enums.js";
+import { envelope } from "@/shared/openapi/envelope.js";
+import { z } from "@/shared/openapi/zod.js";
+import { PaginationQuery, pagedEnvelope } from "@/shared/schemas/pagination.schema.js";
 const STAFF_ROLES = [Role.ADMIN, Role.DENTIST, Role.RECEPTIONIST, Role.ASSISTANT] as const;
 
 const tempPassword = z.string()

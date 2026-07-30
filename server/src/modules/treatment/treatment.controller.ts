@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import { handleAsync } from "../../shared/utils/handleAsync.js";
-import { created, ok } from "../../shared/utils/response.js";
-import { requestContext } from "../../shared/utils/request-context.js";
-import { BadRequestError } from "../../shared/utils/AppError.js";
+import { handleAsync } from "@/shared/utils/handleAsync.js";
+import { created, ok } from "@/shared/utils/response.js";
+import { requestContext } from "@/shared/utils/request-context.js";
+import { BadRequestError } from "@/shared/utils/AppError.js";
 import type {
     AddItemBody, AddPrescriptionBody, AttachmentIdParams, CreateRecordBody, ItemIdParams,
     ListRecordsQuery, PrescriptionIdParams, RecordIdParams, UpdateRecordBody, UploadAttachmentBody, VoidBody,

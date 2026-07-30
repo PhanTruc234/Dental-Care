@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { Role } from "../../generated/prisma/enums.js";
-import { verifyUser } from "../../shared/middlewares/auth.middleware.js";
-import { requireRole } from "../../shared/middlewares/permission.middleware.js";
-import { validate } from "../../shared/middlewares/validate.js";
+import { Role } from "@/generated/prisma/enums.js";
+import { verifyUser } from "@/shared/middlewares/auth.middleware.js";
+import { requireRole } from "@/shared/middlewares/permission.middleware.js";
+import { validate } from "@/shared/middlewares/validate.js";
 import * as staffController from "./staff.controller.js";
 import { CreateStaffBody, ListStaffQuery, StaffIdParams, UpdateStaffBody } from "./staff.schema.js";
 

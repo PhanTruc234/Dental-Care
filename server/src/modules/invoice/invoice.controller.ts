@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
-import { handleAsync } from "../../shared/utils/handleAsync.js";
-import { requestContext } from "../../shared/utils/request-context.js";
-import { created, ok } from "../../shared/utils/response.js";
+import { handleAsync } from "@/shared/utils/handleAsync.js";
+import { requestContext } from "@/shared/utils/request-context.js";
+import { created, ok } from "@/shared/utils/response.js";
 import type {
     CancelInvoiceBody, CreateFromTreatmentBody, CreatePaymentLinkBody,
     CreateRetailBody, InvoiceIdParams, ListInvoicesQuery, RecordPaymentBody,

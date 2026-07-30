@@ -1,6 +1,6 @@
-import { AppointmentStatus, Gender, Relationship } from "../../generated/prisma/enums.js";
-import { envelope } from "../../shared/openapi/envelope.js";
-import { z } from "../../shared/openapi/zod.js";
+import { AppointmentStatus, Gender, Relationship } from "@/generated/prisma/enums.js";
+import { envelope } from "@/shared/openapi/envelope.js";
+import { z } from "@/shared/openapi/zod.js";
 export const GuestBookingBody = z.object({
     patientName: z.string().trim().min(2, "Tên tối thiểu 2 ký tự").max(200)
         .openapi({ example: "Nguyễn Văn B" }),

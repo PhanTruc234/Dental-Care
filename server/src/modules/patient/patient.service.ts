@@ -1,12 +1,12 @@
-import { Gender, Prisma } from "../../generated/prisma/client.js";
-import { prisma } from "../../shared/configs/prisma.js";
-import { AuditAction, writeAudit } from "../../shared/services/audit.service.js";
-import { ConflictError, NotFoundError } from "../../shared/utils/AppError.js";
-import { paginate, skipTake } from "../../shared/utils/paginate.js";
-import { nextPatientCode } from "../../shared/utils/patient-code.js";
-import type { RequestContext } from "../../shared/utils/request-context.js";
-import { withUniqueCodeRetry } from "../../shared/utils/unique-code.js";
-import { normalizeName } from "../../shared/utils/text.js";
+import { Gender, Prisma } from "@/generated/prisma/client.js";
+import { prisma } from "@/shared/configs/prisma.js";
+import { AuditAction, writeAudit } from "@/shared/services/audit.service.js";
+import { ConflictError, NotFoundError } from "@/shared/utils/AppError.js";
+import { paginate, skipTake } from "@/shared/utils/paginate.js";
+import { nextPatientCode } from "@/shared/utils/patient-code.js";
+import type { RequestContext } from "@/shared/utils/request-context.js";
+import { withUniqueCodeRetry } from "@/shared/utils/unique-code.js";
+import { normalizeName } from "@/shared/utils/text.js";
 import type {
     CreatePatientBody, DuplicatesQuery, ListPatientsQuery, PatientIdParams, UpdatePatientBody,
 } from "./patient.schema.js";

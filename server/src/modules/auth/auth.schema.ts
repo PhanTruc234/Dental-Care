@@ -1,6 +1,6 @@
-import { Role } from "../../generated/prisma/enums.js";
-import { envelope } from "../../shared/openapi/envelope.js";
-import { z } from "../../shared/openapi/zod.js";
+import { Role } from "@/generated/prisma/enums.js";
+import { envelope } from "@/shared/openapi/envelope.js";
+import { z } from "@/shared/openapi/zod.js";
 
 const email = z.string().trim().toLowerCase().email("Email không hợp lệ").max(255, "Email không được vượt quá 254 ký tự").openapi({ example: "dentist@gmail.com" });
 

@@ -1,5 +1,5 @@
 import cron from "node-cron";
-import { AppointmentStatus } from "../../generated/prisma/enums.js";
+import { AppointmentStatus } from "@/generated/prisma/enums.js";
 import { env } from "../configs/dotenv.js";
 import { logger } from "../configs/logger.js";
 import { prisma } from "../configs/prisma.js";

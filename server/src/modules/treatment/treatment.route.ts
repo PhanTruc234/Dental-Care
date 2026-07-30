@@ -1,9 +1,9 @@
 import { Router } from "express";
 import multer from "multer";
-import { Role } from "../../generated/prisma/enums.js";
-import { verifyUser } from "../../shared/middlewares/auth.middleware.js";
-import { requireRole } from "../../shared/middlewares/permission.middleware.js";
-import { validate } from "../../shared/middlewares/validate.js";
+import { Role } from "@/generated/prisma/enums.js";
+import { verifyUser } from "@/shared/middlewares/auth.middleware.js";
+import { requireRole } from "@/shared/middlewares/permission.middleware.js";
+import { validate } from "@/shared/middlewares/validate.js";
 import * as ctrl from "./treatment.controller.js";
 import {
     AddItemBody, AddPrescriptionBody, AttachmentIdParams, CreateRecordBody, ItemIdParams,

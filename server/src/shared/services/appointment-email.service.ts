@@ -1,4 +1,4 @@
-import { AppointmentStatus } from "../../generated/prisma/enums.js";
+import { AppointmentStatus } from "@/generated/prisma/enums.js";
 import { logger } from "../configs/logger.js";
 import { prisma } from "../configs/prisma.js";
 import type { AppointmentEmailInfo } from "../types/email.types.js";

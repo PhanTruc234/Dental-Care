@@ -1,20 +1,20 @@
 import crypto from "node:crypto";
 import jwt, { type JwtPayload } from "jsonwebtoken";
-import { Prisma } from "../../generated/prisma/client.js";
-import { AttendanceStatus } from "../../generated/prisma/enums.js";
-import { env } from "../../shared/configs/dotenv.js";
-import { prisma } from "../../shared/configs/prisma.js";
+import { Prisma } from "@/generated/prisma/client.js";
+import { AttendanceStatus } from "@/generated/prisma/enums.js";
+import { env } from "@/shared/configs/dotenv.js";
+import { prisma } from "@/shared/configs/prisma.js";
 import {
     AuditAction,
     writeAudit,
-} from "../../shared/services/audit.service.js";
+} from "@/shared/services/audit.service.js";
 import {
     BadRequestError,
     ForbiddenError,
     NotFoundError,
-} from "../../shared/utils/AppError.js";
-import { paginate, skipTake } from "../../shared/utils/paginate.js";
-import type { RequestContext } from "../../shared/utils/request-context.js";
+} from "@/shared/utils/AppError.js";
+import { paginate, skipTake } from "@/shared/utils/paginate.js";
+import type { RequestContext } from "@/shared/utils/request-context.js";
 import { toWorkDate } from "../schedule/schedule.config.js";
 import type {
     CheckAttendanceBody,

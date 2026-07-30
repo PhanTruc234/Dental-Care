@@ -1,11 +1,11 @@
-import { Prisma } from "../../generated/prisma/client.js";
-import { prisma } from "../../shared/configs/prisma.js";
-import { AuditAction, writeAudit } from "../../shared/services/audit.service.js";
-import { BadRequestError, ConflictError, NotFoundError } from "../../shared/utils/AppError.js";
-import { paginate, skipTake } from "../../shared/utils/paginate.js";
-import { hashPassword } from "../../shared/utils/password.js";
-import type { RequestContext } from "../../shared/utils/request-context.js";
-import { withUniqueCodeRetry } from "../../shared/utils/unique-code.js";
+import { Prisma } from "@/generated/prisma/client.js";
+import { prisma } from "@/shared/configs/prisma.js";
+import { AuditAction, writeAudit } from "@/shared/services/audit.service.js";
+import { BadRequestError, ConflictError, NotFoundError } from "@/shared/utils/AppError.js";
+import { paginate, skipTake } from "@/shared/utils/paginate.js";
+import { hashPassword } from "@/shared/utils/password.js";
+import type { RequestContext } from "@/shared/utils/request-context.js";
+import { withUniqueCodeRetry } from "@/shared/utils/unique-code.js";
 import type {
     CreateStaffBody, ListStaffQuery, StaffIdParams, UpdateStaffBody,
 } from "./staff.schema.js";

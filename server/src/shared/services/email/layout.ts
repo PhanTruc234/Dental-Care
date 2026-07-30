@@ -1,5 +1,5 @@
-import { env } from "../../configs/dotenv.js";
-import type { EmailButton, EmailLayoutOptions } from "../../types/email.types.js";
+import { env } from "@/shared/configs/dotenv.js";
+import type { EmailButton, EmailLayoutOptions } from "@/shared/types/email.types.js";
 
 export const BRAND = {
     primary: "#4F46E5",

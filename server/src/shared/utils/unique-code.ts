@@ -1,4 +1,4 @@
-import { Prisma } from "../../generated/prisma/client.js";
+import { Prisma } from "@/generated/prisma/client.js";
 import { ConflictError } from "./AppError.js";
 
 const MAX_RETRY = 5;

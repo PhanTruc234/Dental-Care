@@ -1,14 +1,14 @@
 import type { Request, Response } from "express";
-import { handleAsync } from "../../shared/utils/handleAsync.js";
-import { ok, created } from "../../shared/utils/response.js";
-import { setAuthCookies, clearAuthCookies } from "../../shared/utils/token.js";
-import { UnauthorizedError } from "../../shared/utils/AppError.js";
+import { handleAsync } from "@/shared/utils/handleAsync.js";
+import { ok, created } from "@/shared/utils/response.js";
+import { setAuthCookies, clearAuthCookies } from "@/shared/utils/token.js";
+import { UnauthorizedError } from "@/shared/utils/AppError.js";
 import type {
     ChangePasswordBody, ForgotPasswordBody, GoogleLoginBody, LoginBody,
     RegisterBody, ResendVerificationBody, ResetPasswordBody, SessionIdParams, VerifyEmailQuery,
 } from "./auth.schema.js";
 import * as authService from "./auth.service.js";
-import { requestContext } from "../../shared/utils/request-context.js";
+import { requestContext } from "@/shared/utils/request-context.js";
 export const register = handleAsync(
     async (req: Request<unknown, unknown, RegisterBody>, res: Response) => {
         const { message, user } = await authService.register(req.body, requestContext(req));

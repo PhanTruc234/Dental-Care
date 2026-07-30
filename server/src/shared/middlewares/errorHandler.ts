@@ -1,5 +1,5 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
-import { Prisma } from "../../generated/prisma/client.js";
+import { Prisma } from "@/generated/prisma/client.js";
 import { AppError, BadRequestError, ConflictError, NotFoundError, UnauthorizedError } from "../utils/AppError.js";
 import { env } from "../configs/dotenv.js";
 import multer from "multer";

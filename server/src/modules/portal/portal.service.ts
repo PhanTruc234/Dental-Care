@@ -1,10 +1,10 @@
-import { Prisma } from "../../generated/prisma/client.js";
-import { AppointmentStatus, Role, StaffStatus } from "../../generated/prisma/enums.js";
-import { prisma } from "../../shared/configs/prisma.js";
-import { notifyAppointmentByEmail } from "../../shared/services/appointment-email.service.js";
-import { AuditAction, writeAudit } from "../../shared/services/audit.service.js";
-import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../../shared/utils/AppError.js";
-import type { RequestContext } from "../../shared/utils/request-context.js";
+import { Prisma } from "@/generated/prisma/client.js";
+import { AppointmentStatus, Role, StaffStatus } from "@/generated/prisma/enums.js";
+import { prisma } from "@/shared/configs/prisma.js";
+import { notifyAppointmentByEmail } from "@/shared/services/appointment-email.service.js";
+import { AuditAction, writeAudit } from "@/shared/services/audit.service.js";
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "@/shared/utils/AppError.js";
+import type { RequestContext } from "@/shared/utils/request-context.js";
 import {
     findOverlaps, getAvailableSlotsForDentist, isOverlapViolation, validateSlot,
 } from "../appointment/appointment.service.js";
