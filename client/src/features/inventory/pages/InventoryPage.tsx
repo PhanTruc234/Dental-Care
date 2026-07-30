@@ -6,7 +6,10 @@ import { useMedicines } from '@/features/medicines'
 import { ImportDialog } from '../components/ImportDialog'
 import { ExportDialog } from '../components/ExportDialog'
 import { AdjustDialog } from '../components/AdjustDialog'
-import { useLowStock, useMedicineStock, useNearExpiry, useTransactions } from '../hooks/useInventory'
+import { useLowStock } from '../hooks/useLowStock'
+import { useMedicineStock } from '../hooks/useMedicineStock'
+import { useNearExpiry } from '../hooks/useNearExpiry'
+import { useTransactions } from '../hooks/useTransactions'
 import { TX_BADGE, TX_LABELS, TX_TYPES, type Batch, type StockTxType } from '../types'
 
 const LIMIT = 15

@@ -5,10 +5,10 @@ import QRCode from 'qrcode'
 import { toast } from 'sonner'
 import { formatMoney } from '@/lib/formatMoney'
 import { Modal } from '@/shared/components/Modal'
-import { QK } from '@/shared/constants/queryKeys'
+import { invoiceKeys } from '../api/invoice.keys'
 import { reconcilePayment } from '../api/invoice.api'
 import { openInvoicePdf } from '../api/invoicePdf'
-import { useCreateInvoicePaymentLink } from '../hooks/useInvoices'
+import { useCreateInvoicePaymentLink } from '../hooks/useCreateInvoicePaymentLink'
 import type { InvoiceDetail, InvoiceError, PaymentLink } from '../types'
 
 type PaymentState = 'READY' | 'WAITING' | 'PAID' | 'EXPIRED' | 'ERROR'
@@ -107,8 +107,8 @@ export function PayosPaymentDialog({ invoice, onClose }: { invoice: InvoiceDetai
         const updated = await reconcilePayment(invoice.invoiceId)
         if (!active) return
 
-        queryClient.setQueryData(QK.invoice(invoice.invoiceId), updated)
-        void queryClient.invalidateQueries({ queryKey: ['invoices'] })
+        queryClient.setQueryData(invoiceKeys.detail(invoice.invoiceId), updated)
+        void queryClient.invalidateQueries({ queryKey: invoiceKeys.all })
         setLastError('')
 
         if (updated.status === 'PAID' && !paidHandled.current) {

@@ -3,7 +3,7 @@ import { Camera, CheckCircle2, LoaderCircle, RefreshCw, TriangleAlert } from 'lu
 import type { Html5Qrcode as Html5QrcodeInstance } from 'html5-qrcode'
 import { Modal } from '@/shared/components/Modal'
 import { formatDateTime } from '@/lib/formatDate'
-import { useCheckAttendance } from '../hooks/useAttendance'
+import { useCheckAttendance } from '../hooks/useCheckAttendance'
 import type { CheckAttendanceResult } from '../types'
 
 const READER_ID = 'attendance-qr-reader'

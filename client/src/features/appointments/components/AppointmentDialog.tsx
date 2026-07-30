@@ -3,15 +3,13 @@ import dayjs from 'dayjs'
 import { toast } from 'sonner'
 import { CalendarClock } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
-import { useAvailableSlots } from '../hooks/useAppointments'
-import {
-  useCancelAppointment,
-  useCheckInAppointment,
-  useCompleteAppointment,
-  useConfirmAppointment,
-  useNoShowAppointment,
-  useRescheduleAppointment,
-} from '../hooks/useAppointmentMutations'
+import { useAvailableSlots } from '../hooks/useAvailableSlots'
+import { useCancelAppointment } from '../hooks/useCancelAppointment'
+import { useCheckInAppointment } from '../hooks/useCheckInAppointment'
+import { useCompleteAppointment } from '../hooks/useCompleteAppointment'
+import { useConfirmAppointment } from '../hooks/useConfirmAppointment'
+import { useNoShowAppointment } from '../hooks/useNoShowAppointment'
+import { useRescheduleAppointment } from '../hooks/useRescheduleAppointment'
 import { STATUS_BADGE, STATUS_LABELS, type AppointmentItem, type ApptError } from '../types'
 
 const inputCls = 'w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring'

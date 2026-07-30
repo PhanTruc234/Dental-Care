@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Modal } from '@/shared/components/Modal'
-import { useCancelInvoice } from '../hooks/useInvoices'
+import { useCancelInvoice } from '../hooks/useCancelInvoice'
 import type { InvoiceDetail, InvoiceError } from '../types'
 
 export function CancelInvoiceDialog({ invoice, onClose }: { invoice: InvoiceDetail; onClose: () => void }) {

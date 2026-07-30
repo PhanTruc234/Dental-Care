@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { Modal } from '@/shared/components/Modal'
 import { enumerateDates } from '@/shared/lib/week'
-import { useBulkCreateSchedules } from '../hooks/useScheduleMutations'
+import { useBulkCreateSchedules } from '../hooks/useBulkCreateSchedules'
 import { bulkScheduleSchema, type BulkScheduleValues } from '../schemas/schedule.schema'
 import { SHIFT_HOURS, SHIFT_LABELS, SHIFT_ORDER } from '../types'
 

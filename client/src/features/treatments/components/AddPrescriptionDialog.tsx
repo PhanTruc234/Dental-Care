@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { TriangleAlert } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
 import { useMedicines } from '@/features/medicines'
-import { useAddPrescription } from '../hooks/useTreatments'
+import { useAddPrescription } from '../hooks/useAddPrescription'
 
 const inputCls = 'w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring'
 

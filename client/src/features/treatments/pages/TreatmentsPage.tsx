@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Eye, Plus } from 'lucide-react'
 import { formatDate } from '@/lib/formatDate'
-import { useRecords } from '../hooks/useTreatments'
+import { useRecords } from '../hooks/useRecords'
 import { CreateRecordDialog } from '../components/CreateRecordDialog'
 import { TREATMENT_STATUSES, TS_BADGE, TS_LABELS, type TreatmentStatus } from '../types'
 

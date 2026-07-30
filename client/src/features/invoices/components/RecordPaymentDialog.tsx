@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { formatMoney } from '@/lib/formatMoney'
 import { Modal } from '@/shared/components/Modal'
 import { openInvoicePdf } from '../api/invoicePdf'
-import { useRecordInvoicePayment } from '../hooks/useInvoices'
+import { useRecordInvoicePayment } from '../hooks/useRecordInvoicePayment'
 import {
   PAYMENT_METHODS,
   PAYMENT_METHOD_LABELS,

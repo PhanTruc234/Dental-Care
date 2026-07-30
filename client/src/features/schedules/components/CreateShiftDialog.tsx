@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { Modal } from '@/shared/components/Modal'
-import { useCreateSchedule } from '../hooks/useScheduleMutations'
+import { useCreateSchedule } from '../hooks/useCreateSchedule'
 import { createScheduleSchema, type CreateScheduleValues } from '../schemas/schedule.schema'
 import { SCHEDULE_MODES, SHIFT_HOURS, SHIFT_LABELS, SHIFT_ORDER, SHIFTS } from '../types'
 

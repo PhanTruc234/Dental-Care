@@ -5,9 +5,13 @@ import { ArrowLeft, Ban, CheckCircle, Eye, Plus, TriangleAlert, Trash2, Upload }
 import { formatDate } from '@/lib/formatDate'
 import { formatMoney } from '@/lib/formatMoney'
 import { getAttachmentUrl } from '../api/treatment.api'
-import {
-  useDeleteAttachment, useFinalize, useRecord, useRemoveItem, useRemovePrescription, useUploadAttachment, useVoid,
-} from '../hooks/useTreatments'
+import { useDeleteAttachment } from '../hooks/useDeleteAttachment'
+import { useFinalize } from '../hooks/useFinalize'
+import { useRecord } from '../hooks/useRecord'
+import { useRemoveItem } from '../hooks/useRemoveItem'
+import { useRemovePrescription } from '../hooks/useRemovePrescription'
+import { useUploadAttachment } from '../hooks/useUploadAttachment'
+import { useVoid } from '../hooks/useVoid'
 import { AddItemDialog } from '../components/AddItemDialog'
 import { AddPrescriptionDialog } from '../components/AddPrescriptionDialog'
 import { ATTACHMENT_LABELS, ATTACHMENT_TYPES, TS_BADGE, TS_LABELS, type AttachmentType } from '../types'

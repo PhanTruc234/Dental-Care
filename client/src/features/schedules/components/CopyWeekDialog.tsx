@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { Modal } from '@/shared/components/Modal'
-import { useCopySchedules } from '../hooks/useScheduleMutations'
+import { useCopySchedules } from '../hooks/useCopySchedules'
 import { copyScheduleSchema, type CopyScheduleValues } from '../schemas/schedule.schema'
 
 type StaffOption = { staffId: string; fullName: string }

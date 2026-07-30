@@ -73,3 +73,4 @@ export type CopySchedulePayload = {
 
 export type BulkResult = { requested: number; created: number; skipped: number }
 export type CopyResult = { sourceCount: number; created: number; skipped: number }
+export type ScheduleError = { message?: string }

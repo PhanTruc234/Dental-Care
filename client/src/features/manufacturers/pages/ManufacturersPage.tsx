@@ -3,7 +3,9 @@ import { toast } from 'sonner'
 import { Factory, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { ManufacturerDialog } from '../components/ManufacturerDialog'
-import { useDeleteManufacturer, useManufacturers, useToggleManufacturer } from '../hooks/useManufacturers'
+import { useDeleteManufacturer } from '../hooks/useDeleteManufacturer'
+import { useManufacturers } from '../hooks/useManufacturers'
+import { useToggleManufacturer } from '../hooks/useToggleManufacturer'
 import type { Manufacturer } from '../types'
 
 export default function ManufacturersPage() {

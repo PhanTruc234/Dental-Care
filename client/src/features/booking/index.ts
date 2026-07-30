@@ -1,3 +1,5 @@
 export { BookingForm } from './components/BookingForm'
-export { useDentists, useSlots, useCreateBooking } from './hooks/useBooking'
+export { useCreateBooking } from './hooks/useCreateBooking'
+export { useDentists } from './hooks/useDentists'
+export { useSlots } from './hooks/useSlots'
 export type { BookableDentist, Slot, GuestBookingPayload } from './types'

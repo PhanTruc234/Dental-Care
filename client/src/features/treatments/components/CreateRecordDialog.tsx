@@ -8,7 +8,7 @@ import { useAppointments, type AppointmentItem } from '@/features/appointments'
 import { STATUS_BADGE, STATUS_LABELS } from '@/features/appointments/types'
 import { usePatients } from '@/features/patients'
 import { useStaffList } from '@/features/staff'
-import { useCreateRecord } from '../hooks/useTreatments'
+import { useCreateRecord } from '../hooks/useCreateRecord'
 
 const inputCls = 'w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring'
 

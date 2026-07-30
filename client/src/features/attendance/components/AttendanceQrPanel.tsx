@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { LoaderCircle, RefreshCw, ShieldCheck } from 'lucide-react'
 import QRCode from 'qrcode'
-import { useAttendanceQr } from '../hooks/useAttendance'
+import { useAttendanceQr } from '../hooks/useAttendanceQr'
 
 const formatCountdown = (seconds: number) => {
   const minutes = Math.floor(seconds / 60)

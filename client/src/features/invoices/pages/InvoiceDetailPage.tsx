@@ -19,7 +19,7 @@ import { openInvoicePdf } from '../api/invoicePdf'
 import { CancelInvoiceDialog } from '../components/CancelInvoiceDialog'
 import { PayosPaymentDialog } from '../components/PayosPaymentDialog'
 import { RecordPaymentDialog } from '../components/RecordPaymentDialog'
-import { useInvoice } from '../hooks/useInvoices'
+import { useInvoice } from '../hooks/useInvoice'
 import {
   INVOICE_STATUS_BADGES,
   INVOICE_STATUS_LABELS,

@@ -4,7 +4,8 @@ import { ChevronLeft, ChevronRight, Pencil, Plus, Power, Search } from 'lucide-r
 import { formatMoney } from '@/lib/formatMoney'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { useCategories } from '@/features/service-categories'
-import { useServices, useToggleService } from '../hooks/useServices'
+import { useServices } from '../hooks/useServices'
+import { useToggleService } from '../hooks/useToggleService'
 import { ServiceDialog } from '../components/ServiceDialog'
 import type { ServiceItem } from '../types'
 

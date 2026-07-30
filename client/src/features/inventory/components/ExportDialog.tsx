@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { Modal } from '@/shared/components/Modal'
 import { useMedicines } from '@/features/medicines'
 import { exportSchema, type ExportValues } from '../schemas/inventory.schema'
-import { useExportStock } from '../hooks/useInventory'
+import { useExportStock } from '../hooks/useExportStock'
 
 const inputCls = 'w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring'
 

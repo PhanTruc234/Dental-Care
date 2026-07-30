@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, LoaderCircle, Search } from 'lucide-react'
 import { formatDate } from '@/lib/formatDate'
-import { useRecords } from '@/features/treatments/hooks/useTreatments'
+import { useRecords } from '@/features/treatments/hooks/useRecords'
 import type { RecordListItem } from '@/features/treatments/types'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 

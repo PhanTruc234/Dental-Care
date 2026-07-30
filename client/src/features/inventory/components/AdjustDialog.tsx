@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { Modal } from '@/shared/components/Modal'
 import { adjustSchema, type AdjustValues } from '../schemas/inventory.schema'
-import { useAdjustStock } from '../hooks/useInventory'
+import { useAdjustStock } from '../hooks/useAdjustStock'
 import type { Batch } from '../types'
 
 const inputCls = 'w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring'

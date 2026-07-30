@@ -15,11 +15,9 @@ import { useStaffList } from '@/features/staff'
 import { ROLES } from '@/shared/constants/roles'
 import { AttendanceQrPanel } from '../components/AttendanceQrPanel'
 import { AttendanceScannerDialog } from '../components/AttendanceScannerDialog'
-import {
-  useAttendanceList,
-  useMyAttendance,
-  useMyTodayAttendance,
-} from '../hooks/useAttendance'
+import { useAttendanceList } from '../hooks/useAttendanceList'
+import { useMyAttendance } from '../hooks/useMyAttendance'
+import { useMyTodayAttendance } from '../hooks/useMyTodayAttendance'
 import {
   ATTENDANCE_STATUSES,
   ATTENDANCE_STATUS_BADGES,

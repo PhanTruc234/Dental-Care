@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Modal } from '@/shared/components/Modal'
 import { useServices } from '@/features/services'
-import { useAddItem } from '../hooks/useTreatments'
+import { useAddItem } from '../hooks/useAddItem'
 
 const inputCls = 'w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring'
 
