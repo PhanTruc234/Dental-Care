@@ -15,3 +15,4 @@ export type Me = {
   role: Role
   profile: PatientProfile | StaffProfile | null
 }
+export type RegisteredUser = { id: string; fullName: string; email: string; role: string; emailVerified: boolean }

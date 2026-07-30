@@ -86,8 +86,6 @@ export default function TreatmentDetailPage() {
           {r.note && <p><span className="text-muted-foreground">Ghi chú: </span>{r.note}</p>}
         </div>
       )}
-
-      {/* Dịch vụ */}
       <div className="rounded-xl border bg-card">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <span className="font-semibold">Dịch vụ</span>
@@ -107,7 +105,6 @@ export default function TreatmentDetailPage() {
         </table>
       </div>
 
-      {/* Đơn thuốc */}
       <div className="rounded-xl border bg-card">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <span className="font-semibold">Đơn thuốc</span>
@@ -137,7 +134,6 @@ export default function TreatmentDetailPage() {
         </div>
       </div>
 
-      {/* Đính kèm */}
       <div className="rounded-xl border bg-card p-4">
         <div className="mb-2 font-semibold">Ảnh / X-quang đính kèm</div>
         <div className="space-y-1">
@@ -162,12 +158,10 @@ export default function TreatmentDetailPage() {
           </div>
         )}
       </div>
-
-      {/* Thao tác */}
       {isDraft && (
         <div className="flex justify-end gap-2">
           <button onClick={doVoid} className="inline-flex items-center gap-1 rounded-lg border border-destructive/40 px-4 py-2 text-sm text-destructive hover:bg-destructive/10"><Ban className="size-4" /> Huỷ hồ sơ</button>
-          <button onClick={doFinalize} disabled={finalize.isPending} className="inline-flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60"><CheckCircle className="size-4" /> Chốt hồ sơ (trừ kho)</button>
+          <button onClick={doFinalize} disabled={finalize.isPending} className="inline-flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60"><CheckCircle className="size-4" /> Chốt hồ sơ</button>
         </div>
       )}
 

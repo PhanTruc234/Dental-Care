@@ -37,8 +37,6 @@ export default function InventoryPage() {
           <button onClick={() => setImportOpen(true)} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"><Upload className="size-4" /> Nhập kho</button>
         </div>
       </div>
-
-      {/* Cảnh báo */}
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border bg-card p-4">
           <div className="mb-2 flex items-center gap-2 font-semibold text-amber-600"><AlertTriangle className="size-4" /> Sắp hết hàng ({low.data?.length ?? 0})</div>
@@ -65,8 +63,6 @@ export default function InventoryPage() {
           </div>
         </div>
       </div>
-
-      {/* Tra tồn kho theo thuốc */}
       <div className="rounded-xl border bg-card p-4">
         <div className="flex items-center gap-3">
           <span className="text-sm font-semibold">Tra tồn kho</span>
@@ -110,8 +106,6 @@ export default function InventoryPage() {
           </div>
         )}
       </div>
-
-      {/* Giao dịch kho */}
       <div className="overflow-hidden rounded-xl border bg-card">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <span className="text-sm font-semibold">Lịch sử giao dịch</span>

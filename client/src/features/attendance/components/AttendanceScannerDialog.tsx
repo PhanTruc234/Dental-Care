@@ -196,7 +196,6 @@ export function AttendanceScannerDialog({ open, onClose }: { open: boolean; onCl
           </div>
           <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
             <Camera className="size-4" />
-            Camera sau đang được sử dụng
           </div>
         </div>
       )}

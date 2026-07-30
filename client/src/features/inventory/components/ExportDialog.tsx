@@ -20,7 +20,7 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
 
   const onSubmit = (v: ExportValues) =>
     exp.mutate({ ...v, reason: v.reason || undefined }, {
-      onSuccess: () => { toast.success('Xuất kho thành công (FEFO)'); onClose() },
+      onSuccess: () => { toast.success('Xuất kho thành công'); onClose() },
       onError: (e) => toast.error(e.message ?? 'Xuất kho thất bại'),
     })
 

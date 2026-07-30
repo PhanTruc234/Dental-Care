@@ -54,7 +54,7 @@ export const env = {
         process.env.ATTENDANCE_QR_SECRET ||
         process.env.JWT_SECRET ||
         "attendance-qr-secret",
-    ATTENDANCE_QR_EXPIRES_MINUTES: 15,
+    ATTENDANCE_QR_EXPIRES_MINUTES: Number(process.env.ATTENDANCE_QR_EXPIRES_MINUTES) || 15,
     ATTENDANCE_EARLY_CHECK_IN_MINUTES:
         Number(process.env.ATTENDANCE_EARLY_CHECK_IN_MINUTES) || 60,
     ATTENDANCE_LATE_GRACE_MINUTES:

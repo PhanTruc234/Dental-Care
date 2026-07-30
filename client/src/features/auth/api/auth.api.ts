@@ -1,21 +1,29 @@
 import { axiosClient } from '@/shared/api/axiosClient'
 import { ENDPOINTS } from '@/shared/constants/endpoints'
 import type { Envelope } from '@/types/common'
-import type { LoginPayload, LoginResult, Me, RegisterPayload } from '../types'
+import type { LoginPayload, LoginResult, Me, RegisteredUser, RegisterPayload } from '../types'
 
-type RegisteredUser = { id: string; fullName: string; email: string; role: string; emailVerified: boolean }
+export const loginApi = async (payload: LoginPayload) => {
+  const res = await axiosClient.post<Envelope<LoginResult>>(ENDPOINTS.AUTH.LOGIN, payload,);
+  return res.data.data;
+};
 
-export const loginApi = (payload: LoginPayload) =>
-  axiosClient.post<Envelope<LoginResult>>(ENDPOINTS.AUTH.LOGIN, payload).then((r) => r.data.data)
+export const googleApi = async (idToken: string) => {
+  const res = await axiosClient.post<Envelope<LoginResult>>(ENDPOINTS.AUTH.GOOGLE, { idToken },);
+  return res.data.data;
+};
 
-export const googleApi = (idToken: string) =>
-  axiosClient.post<Envelope<LoginResult>>(ENDPOINTS.AUTH.GOOGLE, { idToken }).then((r) => r.data.data)
+export const registerApi = async (payload: RegisterPayload) => {
+  const res = await axiosClient.post<Envelope<RegisteredUser>>(ENDPOINTS.AUTH.REGISTER, payload,);
+  return res.data.data;
+};
 
-export const registerApi = (payload: RegisterPayload) =>
-  axiosClient.post<Envelope<RegisteredUser>>(ENDPOINTS.AUTH.REGISTER, payload).then((r) => r.data.data)
+export const logoutApi = async () => {
+  const res = await axiosClient.post<Envelope<null>>(ENDPOINTS.AUTH.LOGOUT,);
+  return res.data.data;
+};
 
-export const logoutApi = () =>
-  axiosClient.post<Envelope<null>>(ENDPOINTS.AUTH.LOGOUT).then((r) => r.data.data)
-
-export const meApi = () =>
-  axiosClient.get<Envelope<Me>>(ENDPOINTS.AUTH.ME).then((r) => r.data.data)
+export const meApi = async () => {
+  const res = await axiosClient.get<Envelope<Me>>(ENDPOINTS.AUTH.ME,);
+  return res.data.data;
+};

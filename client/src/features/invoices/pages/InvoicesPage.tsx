@@ -47,7 +47,7 @@ export default function InvoicesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Hóa đơn</h1>
-          <p className="text-sm text-muted-foreground">Theo dõi công nợ, thu tiền và đối soát thanh toán PayOS</p>
+          <p className="text-sm text-muted-foreground">Theo dõi công nợ, thu tiền và đối soát thanh toán</p>
         </div>
         {canManage && (
           <button

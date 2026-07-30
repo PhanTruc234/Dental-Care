@@ -277,12 +277,12 @@ export const checkAttendance = async (
 
         const checkOutStart = new Date(
             target.endTime.getTime() -
-                env.ATTENDANCE_CHECK_OUT_WINDOW_MINUTES * 60_000,
+            env.ATTENDANCE_CHECK_OUT_WINDOW_MINUTES * 60_000,
         );
         if (now < checkOutStart) {
             throw new BadRequestError(
                 `Chỉ được check-out trong ${env.ATTENDANCE_CHECK_OUT_WINDOW_MINUTES} phút cuối ca. ` +
-                    `Bạn có thể check-out từ ${formatClinicTime(checkOutStart)}`,
+                `Bạn có thể check-out từ ${formatClinicTime(checkOutStart)}`,
             );
         }
 
@@ -328,8 +328,8 @@ export const checkAttendance = async (
                 ? `Check-in thành công, đi trễ ${result.attendance.lateMinutes} phút`
                 : "Check-in thành công"
             : result.action === "CHECK_OUT"
-              ? "Check-out thành công"
-              : "Bạn đã check-in ca này";
+                ? "Check-out thành công"
+                : "Bạn đã check-in ca này";
     return {
         message,
         result: {
@@ -347,9 +347,9 @@ export const getMyToday = async (actorId: string) => {
         .filter((value): value is string => Boolean(value));
     const rows = attendanceIds.length
         ? await prisma.attendance.findMany({
-              where: { attendanceId: { in: attendanceIds } },
-              select: attendanceSelect,
-          })
+            where: { attendanceId: { in: attendanceIds } },
+            select: attendanceSelect,
+        })
         : [];
     const byId = new Map(
         rows.map((row) => [row.attendanceId, shapeAttendance(row)]),
