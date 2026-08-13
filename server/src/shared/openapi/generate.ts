@@ -18,6 +18,7 @@ import "@/modules/inventory/inventory.docs.js";
 import "@/modules/treatment/treatment.docs.js";
 import "@/modules/attendance/attendance.docs.js";
 // import "@/modules/invoice/invoice.docs.js";
+import "@/modules/payroll/payroll.docs.js"
 export function buildOpenApiDocument() {
     const generator = new OpenApiGeneratorV31(registry.definitions);
     return generator.generateDocument({

@@ -17,6 +17,8 @@ import inventoryRoute from "@/modules/inventory/inventory.route.js";
 import treatmentRoute from "@/modules/treatment/treatment.route.js";
 import invoiceRoute from "@/modules/invoice/invoice.route.js";
 import attendanceRoute from "@/modules/attendance/attendance.route.js";
+import dashboardRoute from "@/modules/dashboard/dashboard.route.js"
+import payrollRoute from "@/modules/payroll/payroll.route.js"
 const router = Router()
 router.use("/auth", authRoute)
 router.use("/users", userRoute);
@@ -36,4 +38,6 @@ router.use("/inventories", inventoryRoute);
 router.use("/treatments", treatmentRoute);
 router.use("/invoices", invoiceRoute);
 router.use("/attendance", attendanceRoute);
+router.use("/dashboard", dashboardRoute)
+router.use("/payrolls", payrollRoute)
 export default router
