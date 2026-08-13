@@ -4,7 +4,12 @@ import {
   ShieldCheck, Clock, CalendarCheck, Tag, Headphones, Check, ArrowRight,
   Star, Stethoscope, Sparkles, Smile, Award, Users, UserCheck,
 } from 'lucide-react'
-
+import bannerDentalCare from "@/assets/banner-dental-care.png";
+import examinationService from "@/assets/kham-tu-van.png"
+import implantService from "@/assets/Implant.png";
+import braceService from "@/assets/nien-rang.png"
+import teethWhiteningService from "@/assets/tay-trang-rang.png";
+import treamentService from "@/assets/dieu-trị.png"
 type Icon = ComponentType<SVGProps<SVGSVGElement>>
 function Photo({ src, alt, icon: Icon, className = '' }: { src: string; alt: string; icon: Icon; className?: string }) {
   return (
@@ -30,11 +35,11 @@ const FEATURES: { icon: Icon; title: string; desc: string }[] = [
 ]
 
 const SERVICES: { img: string; icon: Icon; title: string; desc: string }[] = [
-  { img: '/images/svc-kham.jpg', icon: Stethoscope, title: 'Khám & Tư vấn', desc: 'Kiểm tra tổng quát, tư vấn phác đồ điều trị phù hợp' },
-  { img: '/images/svc-implant.jpg', icon: Sparkles, title: 'Cấy ghép Implant', desc: 'Phục hồi răng mất với công nghệ Implant hiện đại, bền chắc' },
-  { img: '/images/svc-nieng.jpg', icon: Smile, title: 'Niềng răng', desc: 'Niềng răng thẩm mỹ, hiệu quả cao với nhiều mắc cài hiện đại' },
-  { img: '/images/svc-tay-trang.jpg', icon: Star, title: 'Tẩy trắng răng', desc: 'Công nghệ tẩy trắng tiên tiến, răng trắng sáng tự nhiên' },
-  { img: '/images/svc-tong-quat.jpg', icon: Stethoscope, title: 'Điều trị tổng quát', desc: 'Trám răng, nhổ răng, điều trị tuỷ, lấy cao răng và nhiều dịch vụ khác' },
+  { img: examinationService, icon: Stethoscope, title: 'Khám & Tư vấn', desc: 'Kiểm tra tổng quát, tư vấn phác đồ điều trị phù hợp' },
+  { img: implantService, icon: Sparkles, title: 'Cấy ghép Implant', desc: 'Phục hồi răng mất với công nghệ Implant hiện đại, bền chắc' },
+  { img: braceService, icon: Smile, title: 'Niềng răng', desc: 'Niềng răng thẩm mỹ, hiệu quả cao với nhiều mắc cài hiện đại' },
+  { img: teethWhiteningService, icon: Star, title: 'Tẩy trắng răng', desc: 'Công nghệ tẩy trắng tiên tiến, răng trắng sáng tự nhiên' },
+  { img: treamentService, icon: Stethoscope, title: 'Điều trị tổng quát', desc: 'Trám răng, nhổ răng, điều trị tuỷ, lấy cao răng và nhiều dịch vụ khác' },
 ]
 
 const STATS: { icon: Icon; value: string; label: string }[] = [
@@ -90,7 +95,7 @@ export default function HomePage() {
               </a>
             </div>
           </div>
-          <Photo src="/images/hero.jpg" alt="Chăm sóc răng miệng" icon={Smile} className="aspect-4/3 rounded-lg shadow-lg" />
+          <Photo src={bannerDentalCare} alt="Chăm sóc răng miệng" icon={Smile} className="aspect-4/3 rounded-lg shadow-lg" />
         </div>
       </section>
       <section className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:-mt-8">
