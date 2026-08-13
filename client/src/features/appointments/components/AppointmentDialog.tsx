@@ -12,6 +12,7 @@ import { useNoShowAppointment } from '../hooks/useNoShowAppointment'
 import { useRescheduleAppointment } from '../hooks/useRescheduleAppointment'
 import { STATUS_BADGE, STATUS_LABELS, type AppointmentItem, type ApptError } from '../types'
 
+
 const inputCls = 'w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring'
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
@@ -28,18 +29,18 @@ export function AppointmentDialog({ appointment: a, canManage, onClose, }: {
   canManage: boolean
   onClose: () => void
 }) {
+  // const { data } = useAppointment(a?.appointmentId ?? "")
   const confirm = useConfirmAppointment()
   const checkIn = useCheckInAppointment()
   const complete = useCompleteAppointment()
   const noShow = useNoShowAppointment()
   const cancel = useCancelAppointment()
   const reschedule = useRescheduleAppointment()
-
   const [mode, setMode] = useState<'view' | 'cancel' | 'reschedule'>('view')
   const [reason, setReason] = useState('')
   const [rsDate, setRsDate] = useState('')
   const slots = useAvailableSlots(a?.dentist.staffId ?? '', rsDate, a?.duration ?? 30)
-
+  const canCheckIn = !dayjs().isBefore(dayjs(a?.scheduledAt).subtract(60, 'minute'))
   const close = () => {
     setMode('view')
     setReason('')
@@ -61,8 +62,15 @@ export function AppointmentDialog({ appointment: a, canManage, onClose, }: {
     close()
   }
   const fail = (e: ApptError) => toast.error(e.message ?? 'Thao tác thất bại')
+  const canReschedule =
+    s === 'PENDING' ||
+    (s === 'CONFIRMED' && !canCheckIn)
 
+  const canCancel =
+    s === 'PENDING' ||
+    (s === 'CONFIRMED' && !canCheckIn)
   return (
+
     <Modal open={!!a} onClose={close} title="Chi tiết lịch hẹn" maxWidth="max-w-lg">
       <div className="space-y-3">
         <div className="flex items-center justify-between">
@@ -147,7 +155,7 @@ export function AppointmentDialog({ appointment: a, canManage, onClose, }: {
                 Xác nhận
               </button>
             )}
-            {s === 'CONFIRMED' && (
+            {s === 'CONFIRMED' && canCheckIn && (
               <button onClick={() => checkIn.mutate(a.appointmentId, { onSuccess: done('Đã nhận khách'), onError: fail })} disabled={checkIn.isPending} className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60">
                 Nhận khách
               </button>
@@ -157,17 +165,18 @@ export function AppointmentDialog({ appointment: a, canManage, onClose, }: {
                 Hoàn thành
               </button>
             )}
-            {(s === 'PENDING' || s === 'CONFIRMED') && (
+            {(s === 'PENDING' || s === 'CONFIRMED') && canCheckIn && (
               <>
-                <button onClick={() => setMode('reschedule')} className="rounded-lg border px-3 py-2 text-sm hover:bg-muted">
-                  Đổi lịch
-                </button>
                 <button onClick={() => noShow.mutate(a.appointmentId, { onSuccess: done('Đã đánh dấu không đến'), onError: fail })} disabled={noShow.isPending} className="rounded-lg border px-3 py-2 text-sm hover:bg-muted disabled:opacity-60">
                   Không đến
                 </button>
               </>
             )}
-            {(s === 'PENDING' || s === 'CONFIRMED' || s === 'CHECKED_IN') && (
+            {canReschedule && <button onClick={() => setMode('reschedule')} className="rounded-lg border px-3 py-2 text-sm hover:bg-muted">
+              Đổi lịch
+            </button>
+            }
+            {canCancel && (
               <button onClick={() => setMode('cancel')} className="rounded-lg border border-destructive/40 px-3 py-2 text-sm text-destructive hover:bg-destructive/10">
                 Huỷ
               </button>
