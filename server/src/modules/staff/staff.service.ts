@@ -170,12 +170,12 @@ export const updateStaff = async (actorId: string, { staffId }: StaffIdParams, d
 
     const current = await prisma.staff.findFirst({
         where: { staffId, user: { deletedAt: null } },
-        select: { staffId: true, status: true, fullName: true },
+        select: { staffId: true, status: true, fullName: true, citizenId: true, phone: true },
     });
     if (!current) {
         throw new NotFoundError("Không tìm thấy nhân viên");
     }
-    if (citizenId) {
+    if (citizenId && citizenId !== current.citizenId && current.staffId === staffId) {
         const existCitizenId = await prisma.staff.findUnique({
             where: { citizenId },
         });
@@ -184,7 +184,7 @@ export const updateStaff = async (actorId: string, { staffId }: StaffIdParams, d
             throw new ConflictError("CCCD đã được sử dụng");
         }
     }
-    if (phone) {
+    if (phone && phone !== current.phone && current.staffId === staffId) {
         const existPhone = await prisma.staff.findUnique({
             where: { phone }
         })
@@ -204,7 +204,14 @@ export const updateStaff = async (actorId: string, { staffId }: StaffIdParams, d
                 });
             }
         }
-        return tx.staff.update({ where: { staffId }, data: profile, select: listSelect });
+        return tx.staff.update({
+            where: { staffId }, data: {
+                ...profile,
+                phone,
+                citizenId,
+            },
+            select: listSelect
+        });
     });
 
     await writeAudit({

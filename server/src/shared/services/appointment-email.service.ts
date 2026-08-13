@@ -61,15 +61,15 @@ export const notifyAppointmentByEmail = async (
                 appointment.bookerName ?? appointment.patient.fullName,
             patientName: appointment.patient.fullName,
             dentistName: appointment.dentist.fullName,
+            serviceName: appointment.service?.name ?? "Chưa chọn dịch vụ",
             scheduledAt: appointment.scheduledAt,
             duration: appointment.duration,
-            serviceName: appointment.service?.name ?? "Khám tổng quát",
         };
 
-        if (kind === "PENDING") return sendAppointmentPendingEmail(email, info);
+        if (kind === "PENDING") return await sendAppointmentPendingEmail(email, info);
         if (kind === "CONFIRMED")
-            return sendAppointmentConfirmedEmail(email, info);
-        return sendAppointmentReminderEmail(email, info);
+            return await sendAppointmentConfirmedEmail(email, info);
+        return await sendAppointmentReminderEmail(email, info);
     } catch (error) {
         logger.error(
             { err: error, appointmentId, kind },

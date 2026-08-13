@@ -79,11 +79,18 @@ export const createGuestBooking = async (data: GuestBookingBody, context: Reques
                 });
                 return tx.appointment.create({
                     data: {
-                        patientId: patient.patientId, scheduleId: data.scheduleId, dentistId,
-                        scheduledAt: data.scheduledAt, duration, note: data.note,
-                        serviceId: null, createdById: null,
-                        bookerName: data.bookerName ?? data.patientName, bookerPhone: data.bookerPhone ?? data.patientPhone,
-                        bookerEmail: data.bookerEmail ?? data.patientEmail, relationship: data.relationship,
+                        patientId: patient.patientId,
+                        scheduleId: data.scheduleId,
+                        dentistId,
+                        scheduledAt: data.scheduledAt,
+                        duration,
+                        note: data.note,
+                        serviceId: null,
+                        createdById: null,
+                        bookerName: data.bookerName ?? data.patientName,
+                        bookerPhone: data.bookerPhone ?? data.patientPhone,
+                        bookerEmail: data.bookerEmail ?? data.patientEmail,
+                        relationship: data.relationship,
                     },
                     select: guestSelect,
                 });

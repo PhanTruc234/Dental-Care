@@ -104,12 +104,10 @@ export const bulkCreateSchedules = async (
     const { staffId, dates, shifts, note } = data;
     await assertStaffActive(staffId);
 
-    const rows = dates.flatMap((d) =>
-        shifts.map((shift) => {
-            const { startTime, endTime } = shiftTimes(d, shift);
-            return { staffId, workDate: toWorkDate(d), shift, startTime, endTime, isWorking: true, note };
-        }),
-    );
+    const rows = dates.flatMap((d) => shifts.map((shift) => {
+        const { startTime, endTime } = shiftTimes(d, shift);
+        return { staffId, workDate: toWorkDate(d), shift, startTime, endTime, isWorking: true, note };
+    }));
     const requested = rows.length;
 
     const result = await prisma.staffSchedule.createMany({ data: rows, skipDuplicates: true });
@@ -117,7 +115,8 @@ export const bulkCreateSchedules = async (
     const skipped = requested - created;
 
     await writeAudit({
-        action: AuditAction.SCHEDULE_BULK_CREATED, entity: "StaffSchedule",
+        action: AuditAction.SCHEDULE_BULK_CREATED,
+        entity: "StaffSchedule",
         entityId: staffId, userId: actorId,
         newValue: { staffId, requested, created, skipped },
         context,

@@ -52,6 +52,9 @@ const recomputeStatus = async (tx: Prisma.TransactionClient, invoiceId: string) 
         },
         _sum: {
             amount: true
+        },
+        _max: {
+            paidAt: true
         }
     });
     const paid = Number(agg._sum.amount ?? 0);
@@ -61,42 +64,114 @@ const recomputeStatus = async (tx: Prisma.TransactionClient, invoiceId: string) 
             invoiceId
         },
         data: {
-            status
+            status,
+            paidAt: status === InvoiceStatus.PAID ? (agg._max.paidAt ?? new Date()) : null
         }
     });
     return { status, paid, final, wasPaid: rows[0].status === "PAID" };
 };
 const settlePaymentLink = async (orderCode: bigint, outcome: SettleOutcome, amountOverride?: number) => {
     const result = await prisma.$transaction(async (tx) => {
-        const rows = await tx.$queryRaw<{ payment_link_id: string; invoice_id: string; status: string; amount: string }[]>`
-            SELECT payment_link_id, invoice_id, status, amount FROM payment_links WHERE order_code = ${orderCode} FOR UPDATE`;
+        const rows = await tx.$queryRaw<{ payment_link_id: string; invoice_id: string; status: string; amount: string }[]>
+            `
+            SELECT payment_link_id, invoice_id, status, amount 
+            FROM payment_links 
+            WHERE order_code = ${orderCode} 
+            FOR UPDATE
+        `;
         if (!rows.length) return { ignored: true as const };
         const link = rows[0];
         if (link.status === "PAID") return { alreadyPaid: true as const, invoiceId: link.invoice_id };
         if (outcome === "PENDING") return { pending: true as const, invoiceId: link.invoice_id };
         if (outcome === "FAILED") {
-            await tx.paymentLink.update({ where: { paymentLinkId: link.payment_link_id }, data: { status: PaymentLinkStatus.CANCELLED } });
+            await tx.paymentLink.update({
+                where: {
+                    paymentLinkId: link.payment_link_id
+                },
+                data: {
+                    status: PaymentLinkStatus.CANCELLED
+                }
+            });
             return { failed: true as const, invoiceId: link.invoice_id };
         }
         const amount = amountOverride ?? Number(link.amount);
-        const payment = await tx.payment.create({ data: { invoiceId: link.invoice_id, amount, method: PaymentMethod.PAYOS, note: `PayOS #${orderCode}` } });
-        await tx.paymentLink.update({ where: { paymentLinkId: link.payment_link_id }, data: { status: PaymentLinkStatus.PAID, paymentId: payment.paymentId } });
+        const payment = await tx.payment.create({
+            data: {
+                invoiceId: link.invoice_id,
+                amount,
+                method: PaymentMethod.PAYOS,
+                note: `PayOS #${orderCode}`
+            }
+        });
+        await tx.paymentLink.update({
+            where: {
+                paymentLinkId: link.payment_link_id
+            },
+            data: {
+                status: PaymentLinkStatus.PAID,
+                paymentId: payment.paymentId
+            }
+        });
         const rc = await recomputeStatus(tx, link.invoice_id);
         return { paid: true as const, invoiceId: link.invoice_id, becamePaid: rc.status === InvoiceStatus.PAID && !rc.wasPaid };
     });
 
     if ("becamePaid" in result && result.becamePaid) await safePdf(result.invoiceId);
     if ("paid" in result && result.paid) {
-        await writeAudit({ action: AuditAction.PAYMENT_RECORDED, entity: "Invoice", entityId: result.invoiceId, userId: null, newValue: { via: "PAYOS", orderCode: String(orderCode) } });
+        await writeAudit({
+            action: AuditAction.PAYMENT_RECORDED,
+            entity: "Invoice",
+            entityId: result.invoiceId,
+            userId: null,
+            newValue: {
+                via: "PAYOS",
+                orderCode: String(orderCode)
+            }
+        });
     }
     return result;
 };
 const detailSelect = {
-    invoiceId: true, invoiceNo: true, status: true, treatmentRecordId: true,
-    totalAmount: true, discount: true, finalAmount: true, issuedAt: true, pdfUrl: true, cancelReason: true,
-    patient: { select: { patientId: true, patientCode: true, fullName: true, phone: true } },
-    invoiceItems: { select: { invoiceItemId: true, itemType: true, serviceName: true, serviceCode: true, medicineName: true, medicineCode: true, quantity: true, unitPrice: true, subtotal: true } },
-    payments: { select: { paymentId: true, amount: true, method: true, paidAt: true, note: true }, orderBy: { paidAt: "asc" } },
+    invoiceId: true,
+    invoiceNo: true,
+    status: true,
+    treatmentRecordId: true,
+    totalAmount: true,
+    discount: true,
+    finalAmount: true,
+    issuedAt: true,
+    pdfUrl: true,
+    cancelReason: true,
+    patient: {
+        select: {
+            patientId: true,
+            patientCode: true,
+            fullName: true,
+            phone: true
+        }
+    },
+    invoiceItems: {
+        select: {
+            invoiceItemId: true,
+            itemType: true, serviceName: true,
+            serviceCode: true,
+            medicineName: true,
+            medicineCode: true,
+            quantity: true,
+            unitPrice: true,
+            subtotal: true
+        }
+    },
+    payments: {
+        select: {
+            paymentId: true,
+            amount: true,
+            method: true,
+            paidAt: true,
+            note: true
+        },
+        orderBy: { paidAt: "asc" }
+    },
 } satisfies Prisma.InvoiceSelect;
 
 type InvoiceRow = Prisma.InvoiceGetPayload<{ select: typeof detailSelect }>;
@@ -108,9 +183,14 @@ const shapeInvoice = (r: InvoiceRow) => {
         invoiceId: r.invoiceId, invoiceNo: r.invoiceNo, status: r.status,
         treatmentRecordId: r.treatmentRecordId,
         patient: r.patient,
-        totalAmount: Number(r.totalAmount), discount: Number(r.discount), finalAmount,
-        paid, remaining: Math.max(0, finalAmount - paid),
-        hasPdf: r.pdfUrl !== null, cancelReason: r.cancelReason, issuedAt: r.issuedAt,
+        totalAmount: Number(r.totalAmount),
+        discount: Number(r.discount),
+        finalAmount,
+        paid,
+        remaining: Math.max(0, finalAmount - paid),
+        hasPdf: r.pdfUrl !== null,
+        cancelReason: r.cancelReason,
+        issuedAt: r.issuedAt,
         items: r.invoiceItems.map((i) => ({
             invoiceItemId: i.invoiceItemId, itemType: i.itemType,
             name: i.itemType === InvoiceItemType.SERVICE ? (i.serviceName ?? "") : (i.medicineName ?? ""),
@@ -149,14 +229,31 @@ const renderBuffer = async (invoiceId: string) => {
         });
         qrText = link?.qrCode ?? null;
     }
-    const items: InvoicePdfItem[] = d.items.map((i) => ({ name: i.name, code: i.code, quantity: i.quantity, unitPrice: i.unitPrice, subtotal: i.subtotal }));
+    const items: InvoicePdfItem[] = d.items.map((i) => ({
+        name: i.name,
+        code: i.code,
+        quantity: i.quantity,
+        unitPrice: i.unitPrice,
+        subtotal: i.subtotal
+    }));
     return {
         buffer: await buildInvoicePdf({
-            invoiceNo: d.invoiceNo, issuedAt: d.issuedAt, status: d.status,
-            clinicName: env.CLINIC_NAME, clinicAddress: env.CLINIC_ADDRESS, clinicPhone: env.CLINIC_PHONE,
-            patientName: d.patient.fullName, patientCode: d.patient.patientCode, patientPhone: d.patient.phone,
-            items, totalAmount: d.totalAmount, discount: d.discount, finalAmount: d.finalAmount,
-            paid: d.paid, remaining: d.remaining, qrText,
+            invoiceNo: d.invoiceNo,
+            issuedAt: d.issuedAt,
+            status: d.status,
+            clinicName: env.CLINIC_NAME,
+            clinicAddress: env.CLINIC_ADDRESS,
+            clinicPhone: env.CLINIC_PHONE,
+            patientName: d.patient.fullName,
+            patientCode: d.patient.patientCode,
+            patientPhone: d.patient.phone,
+            items,
+            totalAmount: d.totalAmount,
+            discount: d.discount,
+            finalAmount: d.finalAmount,
+            paid: d.paid,
+            remaining: d.remaining,
+            qrText,
         }), invoiceNo: d.invoiceNo
     };
 };
@@ -181,16 +278,33 @@ const generateAndStorePdf = async (invoiceId: string) => {
         newValue: { pdf: key }
     });
 };
-const safePdf = (invoiceId: string) =>
-    generateAndStorePdf(invoiceId).catch((e) => logger.error({ e, invoiceId }, "Sinh PDF hoá đơn lỗi"));
+const safePdf = (invoiceId: string) => {
+    return generateAndStorePdf(invoiceId).catch((e) => logger.error({ e, invoiceId }, "Sinh PDF hoá đơn lỗi"))
+}
 export const createFromTreatment = async (actorId: string, data: CreateFromTreatmentBody, context: RequestContext = {}) => {
     const rec = await prisma.treatmentRecord.findUnique({
         where: { treatmentRecordId: data.treatmentRecordId },
         select: {
             status: true, patientId: true,
             invoice: { select: { invoiceId: true } },
-            treatmentItems: { select: { serviceId: true, serviceName: true, serviceCode: true, quantity: true, unitPrice: true } },
-            prescriptions: { select: { medicineId: true, medicineName: true, medicineCode: true, quantity: true, unitPrice: true } },
+            treatmentItems: {
+                select: {
+                    serviceId: true,
+                    serviceName: true,
+                    serviceCode: true,
+                    quantity: true,
+                    unitPrice: true
+                }
+            },
+            prescriptions: {
+                select: {
+                    medicineId: true,
+                    medicineName: true,
+                    medicineCode: true,
+                    quantity: true,
+                    unitPrice: true
+                }
+            },
         },
     });
     if (!rec) {
@@ -243,7 +357,8 @@ export const createFromTreatment = async (actorId: string, data: CreateFromTreat
                 totalAmount: total,
                 discount: data.discount,
                 finalAmount: total - data.discount,
-                status: InvoiceStatus.UNPAID, createdById,
+                status: InvoiceStatus.UNPAID,
+                createdById,
                 invoiceItems: { createMany: { data: items } },
             },
             select: { invoiceId: true, invoiceNo: true },
@@ -305,10 +420,20 @@ export const createRetail = async (actorId: string, data: CreateRetailBody, cont
         const items: Prisma.InvoiceItemCreateManyInvoiceInput[] = [];
         for (const it of data.items) {
             const m = medMap.get(it.medicineId)!;
-            await deductStockFEFO(tx, { medicineId: it.medicineId, quantity: it.quantity, createdById, reason: `Bán lẻ ${invoiceNo}` });
+            await deductStockFEFO(tx, {
+                medicineId: it.medicineId,
+                quantity: it.quantity,
+                createdById,
+                reason: `Bán lẻ ${invoiceNo}`
+            });
             items.push({
-                itemType: InvoiceItemType.MEDICINE, medicineId: it.medicineId, medicineName: m.name, medicineCode: m.code,
-                quantity: it.quantity, unitPrice: m.sellingPrice, subtotal: new Prisma.Decimal(m.sellingPrice).mul(it.quantity),
+                itemType: InvoiceItemType.MEDICINE,
+                medicineId: it.medicineId,
+                medicineName: m.name,
+                medicineCode: m.code,
+                quantity: it.quantity,
+                unitPrice: m.sellingPrice,
+                subtotal: new Prisma.Decimal(m.sellingPrice).mul(it.quantity),
             });
         }
         const total = items.reduce((s, i) => s + Number(i.subtotal), 0);
@@ -317,10 +442,19 @@ export const createRetail = async (actorId: string, data: CreateRetailBody, cont
         }
         return tx.invoice.create({
             data: {
-                invoiceNo, patientId: data.patientId, treatmentRecordId: null,
-                totalAmount: total, discount: data.discount, finalAmount: total - data.discount,
-                status: InvoiceStatus.UNPAID, createdById,
-                invoiceItems: { createMany: { data: items } },
+                invoiceNo,
+                patientId: data.patientId,
+                treatmentRecordId: null,
+                totalAmount: total,
+                discount: data.discount,
+                finalAmount: total - data.discount,
+                status: InvoiceStatus.UNPAID,
+                createdById,
+                invoiceItems: {
+                    createMany: {
+                        data: items
+                    }
+                },
             },
             select: { invoiceId: true, invoiceNo: true },
         });
@@ -343,7 +477,10 @@ export const recordPayment = async (actorId: string, { invoiceId }: InvoiceIdPar
     const result = await prisma.$transaction(async (tx) => {
         const rows = await tx.$queryRaw<{ status: string; final_amount: string }[]>
             `
-            SELECT status, final_amount FROM invoices WHERE invoice_id = ${invoiceId}::uuid FOR UPDATE
+                SELECT status, final_amount 
+                FROM invoices 
+                WHERE invoice_id = ${invoiceId}::uuid 
+                FOR UPDATE
             `;
         if (!rows.length) {
             throw new NotFoundError("Không tìm thấy hoá đơn");
@@ -351,7 +488,14 @@ export const recordPayment = async (actorId: string, { invoiceId }: InvoiceIdPar
         if (rows[0].status === "CANCELLED") {
             throw new BadRequestError("Hoá đơn đã huỷ");
         }
-        const agg = await tx.payment.aggregate({ where: { invoiceId }, _sum: { amount: true } });
+        const agg = await tx.payment.aggregate({
+            where: {
+                invoiceId
+            },
+            _sum: {
+                amount: true
+            }
+        });
         const remaining = Number(rows[0].final_amount) - Number(agg._sum.amount ?? 0);
         if (remaining <= 0) {
             throw new BadRequestError("Hoá đơn đã thanh toán đủ");
@@ -433,12 +577,23 @@ export const createPaymentLink = async (actorId: string, { invoiceId }: InvoiceI
 
     const orderCode = Date.now();
     const expiresAt = new Date(Date.now() + LINK_TTL_MIN * 60_000);
-    const payos = await createPayosLink({ orderCode, amount, description: inv.invoiceNo, expiredAt: Math.floor(expiresAt.getTime() / 1000) });
+    const payos = await createPayosLink({
+        orderCode,
+        amount,
+        description: inv.invoiceNo,
+        expiredAt: Math.floor(expiresAt.getTime() / 1000)
+    });
 
     const link = await prisma.paymentLink.create({
         data: {
-            invoiceId, orderCode: BigInt(orderCode), amount, status: PaymentLinkStatus.PENDING,
-            gatewayId: payos.paymentLinkId, checkoutUrl: payos.checkoutUrl, qrCode: payos.qrCode, expiresAt,
+            invoiceId,
+            orderCode: BigInt(orderCode),
+            amount,
+            status: PaymentLinkStatus.PENDING,
+            gatewayId: payos.paymentLinkId,
+            checkoutUrl: payos.checkoutUrl,
+            qrCode: payos.qrCode,
+            expiresAt,
         },
     });
     await writeAudit({
@@ -456,8 +611,12 @@ export const createPaymentLink = async (actorId: string, { invoiceId }: InvoiceI
 };
 
 const shapeLink = (l: { orderCode: bigint; amount: Prisma.Decimal; checkoutUrl: string | null; qrCode: string | null; expiresAt: Date }, reused: boolean) => ({
-    reused, orderCode: String(l.orderCode), amount: Number(l.amount),
-    checkoutUrl: l.checkoutUrl, qrCode: l.qrCode, expiresAt: l.expiresAt,
+    reused,
+    orderCode: String(l.orderCode),
+    amount: Number(l.amount),
+    checkoutUrl: l.checkoutUrl,
+    qrCode: l.qrCode,
+    expiresAt: l.expiresAt,
 });
 export const confirmPayosPayment = async (body: unknown) => {
     const data = verifyPayosWebhook(body);

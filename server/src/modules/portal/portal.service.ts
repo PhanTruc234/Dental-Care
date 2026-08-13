@@ -110,16 +110,13 @@ export const listMyAppointments = async (userId: string, { status, upcoming }: M
 
 export const getMyAppointment = async (userId: string, { appointmentId }: MyAppointmentIdParams) => {
     const or = ownershipOr(await resolveIdentity(userId));
-    const a = or.length
-        ? await prisma.appointment.findFirst({ where: { appointmentId, OR: or }, select: myAppointmentSelect })
+    const a = or.length ? await prisma.appointment.findFirst({ where: { appointmentId, OR: or }, select: myAppointmentSelect })
         : null;
     if (!a) throw new NotFoundError("Không tìm thấy lịch hẹn");
     return shapeMy(a);
 };
 
-export const bookAppointment = async (
-    userId: string, data: BookAppointmentBody, context: RequestContext = {},
-) => {
+export const bookAppointment = async (userId: string, data: BookAppointmentBody, context: RequestContext = {}) => {
     const patientId = await resolvePatientId(userId);
     if (data.scheduledAt.getTime() <= Date.now()) {
         throw new BadRequestError("Chỉ đặt được lịch trong tương lai");
@@ -131,9 +128,7 @@ export const bookAppointment = async (
         throw new BadRequestError(`Bạn đang có ${activeCount} lịch chưa hoàn thành, tối đa ${MAX_ACTIVE}`);
     }
 
-    const { dentistId, duration, end } = await validateSlot(
-        data.scheduleId, data.scheduledAt, undefined, GENERAL_DURATION,
-    );
+    const { dentistId, duration, end } = await validateSlot(data.scheduleId, data.scheduledAt, undefined, GENERAL_DURATION);
 
     const overlaps = await findOverlaps(dentistId, data.scheduledAt, end);
     if (overlaps.length) {
@@ -169,9 +164,7 @@ export const bookAppointment = async (
     return { message: "Đặt lịch thành công, vui lòng chờ phòng khám xác nhận", appointment: shapeMy(appt) };
 };
 
-export const cancelMyAppointment = async (
-    userId: string, { appointmentId }: MyAppointmentIdParams, body: CancelMyBody, context: RequestContext = {},
-) => {
+export const cancelMyAppointment = async (userId: string, { appointmentId }: MyAppointmentIdParams, body: CancelMyBody, context: RequestContext = {}) => {
     const or = ownershipOr(await resolveIdentity(userId));
     const appt = or.length
         ? await prisma.appointment.findFirst({

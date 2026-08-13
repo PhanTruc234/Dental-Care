@@ -18,19 +18,17 @@ const PATIENT_CODE_CONFLICT = "Không tạo được mã bệnh nhân, vui lòng
 type SessionContext = { userAgent?: string | null; ip?: string | null };
 const EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
-const issueSession = async (
-    user: { userId: string; email: string; role: Role },
-    context: SessionContext = {},
-) => {
+const issueSession = async (user: { userId: string; email: string; role: Role }, context: SessionContext = {}) => {
     const payload = { id: user.userId, email: user.email, role: user.role };
     const refreshToken = generateRefreshToken(payload);
     const [priorCount, sameDevice] = await Promise.all([
         prisma.refreshToken.count({ where: { userId: user.userId } }),
-        context.userAgent
-            ? prisma.refreshToken.findFirst({
-                where: { userId: user.userId, userAgent: context.userAgent },
-            })
-            : Promise.resolve(null),
+        context.userAgent ? prisma.refreshToken.findFirst({
+            where: {
+                userId: user.userId,
+                userAgent: context.userAgent
+            },
+        }) : Promise.resolve(null),
     ]);
     const isNewDevice = priorCount > 0 && !sameDevice;
 
@@ -195,9 +193,7 @@ export const login = async (data: LoginBody, context: RequestContext = {}) => {
         throw new UnauthorizedError("Tài khoản đã bị vô hiệu hoá");
     }
     if (!user.passwordHash) {
-        throw new BadRequestError(
-            "Tài khoản này sử dụng đăng nhập bằng Google. Vui lòng đăng nhập bằng Google."
-        );
+        throw new BadRequestError("Tài khoản này sử dụng đăng nhập bằng Google. Vui lòng đăng nhập bằng Google.");
     }
     const isMatch = await comparePassword(password, user.passwordHash);
     if (!isMatch) {

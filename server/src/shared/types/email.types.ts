@@ -36,7 +36,7 @@ export type AppointmentEmailInfo = {
     recipientName: string;
     patientName: string;
     dentistName: string;
+    serviceName: string;
     scheduledAt: Date;
     duration: number;
-    serviceName: string;
 }

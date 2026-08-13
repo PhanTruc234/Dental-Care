@@ -19,8 +19,12 @@ const daysUntilExpiry = (expiry: Date) => {
     return Math.round((a.getTime() - b.getTime()) / (1000 * 60 * 60 * 24));
 };
 const shapeBatch = (b: {
-    batchId: string; lotNumber: string; expiryDate: Date;
-    quantityIn: number; quantityRemaining: number; costPrice: Prisma.Decimal;
+    batchId: string;
+    lotNumber: string;
+    expiryDate: Date;
+    quantityIn: number;
+    quantityRemaining: number;
+    costPrice: Prisma.Decimal;
 }) => ({
     batchId: b.batchId,
     lotNumber: b.lotNumber,
@@ -31,11 +35,7 @@ const shapeBatch = (b: {
     daysUntilExpiry: daysUntilExpiry(b.expiryDate),
 })
 
-export const deductStockFEFO = async (
-    tx: Prisma.TransactionClient,
-    { medicineId, quantity, reason, createdById }:
-        { medicineId: string; quantity: number; reason?: string; createdById: string | null },
-) => {
+export const deductStockFEFO = async (tx: Prisma.TransactionClient, { medicineId, quantity, reason, createdById }: { medicineId: string; quantity: number; reason?: string; createdById: string | null }) => {
     const batches = await tx.$queryRaw<{ batch_id: string; lot_number: string; expiry_date: Date; quantity_remaining: number }[]>
         `
         SELECT batch_id, lot_number, expiry_date, quantity_remaining
@@ -110,8 +110,10 @@ export const importBatch = async (actorId: string, data: ImportBatchBody, contex
         return created
     })
     await writeAudit({
-        action: AuditAction.STOCK_IMPORTED, entity: "MedicineBatch",
-        entityId: batch.batchId, userId: actorId,
+        action: AuditAction.STOCK_IMPORTED,
+        entity: "MedicineBatch",
+        entityId: batch.batchId,
+        userId: actorId,
         newValue: { medicineId, lotNumber, quantity, costPrice: String(costPrice) },
         context,
     });
@@ -143,10 +145,10 @@ export const adjustStock = async (actorId: string, data: AdjustStockBody, contex
     const createdById = await resolveStaffId(actorId);
     const batch = await prisma.$transaction(async (tx) => {
         const rows = await tx.$queryRaw<{ medicine_id: string; quantity_remaining: number }[]>
-            `SELECT medicine_id, quantity_remaining
-        FROM medicine_batches
-        WHERE batch_id = ${batchId}::uuid
-        FOR UPDATE
+            `   SELECT medicine_id, quantity_remaining
+            FROM medicine_batches
+            WHERE batch_id = ${batchId}::uuid
+            FOR UPDATE
         `
         if (rows.length === 0) {
             throw new NotFoundError("Không tim thấy lô thuốc")
@@ -157,8 +159,12 @@ export const adjustStock = async (actorId: string, data: AdjustStockBody, contex
             where: { batchId },
             data: { quantityRemaining: newQuantity },
             select: {
-                batchId: true, lotNumber: true, expiryDate: true,
-                quantityIn: true, quantityRemaining: true, costPrice: true,
+                batchId: true,
+                lotNumber: true,
+                expiryDate: true,
+                quantityIn: true,
+                quantityRemaining: true,
+                costPrice: true,
             },
         });
         if (delta !== 0) {
@@ -214,8 +220,16 @@ export const listNearExpiry = async ({ days }: NearExpiryQuery) => {
         where: { quantityRemaining: { gt: 0 }, expiryDate: { lte: threshold } },
         orderBy: { expiryDate: "asc" },
         select: {
-            batchId: true, medicineId: true, lotNumber: true, expiryDate: true, quantityRemaining: true,
-            medicine: { select: { name: true } },
+            batchId: true,
+            medicineId: true,
+            lotNumber: true,
+            expiryDate: true,
+            quantityRemaining: true,
+            medicine: {
+                select: {
+                    name: true
+                }
+            },
         },
     });
 
@@ -233,12 +247,20 @@ export const getMedicineStock = async ({ medicineId }: MedicineIdParams) => {
     const medicine = await prisma.medicine.findUnique({
         where: { medicineId },
         select: {
-            medicineId: true, code: true, name: true, unit: true, minStock: true,
+            medicineId: true,
+            code: true,
+            name: true,
+            unit: true,
+            minStock: true,
             batches: {
                 orderBy: { expiryDate: "asc" },
                 select: {
-                    batchId: true, lotNumber: true, expiryDate: true,
-                    quantityIn: true, quantityRemaining: true, costPrice: true,
+                    batchId: true,
+                    lotNumber: true,
+                    expiryDate: true,
+                    quantityIn: true,
+                    quantityRemaining: true,
+                    costPrice: true,
                 },
             },
         },
@@ -247,9 +269,7 @@ export const getMedicineStock = async ({ medicineId }: MedicineIdParams) => {
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const totalRemaining = medicine.batches
-        .filter((b) => b.expiryDate >= today)
-        .reduce((s, b) => s + b.quantityRemaining, 0);
+    const totalRemaining = medicine.batches.filter((b) => b.expiryDate >= today).reduce((s, b) => s + b.quantityRemaining, 0);
 
     return {
         medicineId: medicine.medicineId,
@@ -261,9 +281,7 @@ export const getMedicineStock = async ({ medicineId }: MedicineIdParams) => {
         batches: medicine.batches.map(shapeBatch),
     };
 };
-export const listStockTransactions = async (
-    { page, limit, medicineId, batchId, type, from, to }: StockTransactionsQuery,
-) => {
+export const listStockTransactions = async ({ page, limit, medicineId, batchId, type, from, to }: StockTransactionsQuery) => {
     const createdAt: Prisma.DateTimeFilter = {};
     if (from) createdAt.gte = new Date(`${from}T00:00:00Z`);
     if (to) createdAt.lt = new Date(new Date(`${to}T00:00:00Z`).getTime() + 86_400_000);
