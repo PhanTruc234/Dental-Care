@@ -11,6 +11,7 @@ export const ENDPOINTS = {
   APPOINTMENTS: '/appointments',
   TREATMENTS: '/treatments',
   INVOICES: '/invoices',
+  DASHBOARD: '/dashboard',
   INVENTORY: '/inventories',
   MEDICINES: '/medicines',
   MANUFACTURERS: '/manufacturers',
@@ -20,6 +21,7 @@ export const ENDPOINTS = {
   SCHEDULES: '/schedules',
   AUDIT: '/audit-logs',
   ATTENDANCE: '/attendance',
+  PAYROLLS: '/payrolls',
   PUBLIC: {
     DENTISTS: '/public/dentists',
     SLOTS: (dentistId: string) => `/public/dentists/${dentistId}/slots`,
