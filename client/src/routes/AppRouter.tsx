@@ -6,8 +6,6 @@ import PublicLayout from '@/components/layout/public/PublicLayout'
 import AdminLayout from '@/components/layout/admin/AdminLayout'
 import HomePage from '@/pages/public/HomePage'
 import { LoginPage, RegisterPage } from '@/features/auth'
-import DashboardPage from '@/pages/admin/DashboardPage'
-import PlaceholderPage from '@/pages/admin/PlaceholderPage'
 import {
   PatientsPage, PatientCreatePage, PatientDetailPage, PatientEditPage,
 } from '@/features/patients'
@@ -25,7 +23,9 @@ import { StaffPage } from '@/features/staff'
 import StaffCreatePage from '@/features/staff/pages/StaffCreatePage'
 import { StaffEditPage } from '@/features/staff/pages/StaffEditPage'
 import { AttendancePage } from '@/features/attendance'
-
+import { DashboardPage } from '@/features/dashboard'
+import PlaceholderPage from '@/pages/admin/PlaceholderPage'
+import { PayrollDetailPage, PayrollPage } from '@/features/payroll'
 const router = createBrowserRouter([
   {
     element: <PublicLayout />,
@@ -48,8 +48,6 @@ const router = createBrowserRouter([
           { path: 'patients/new', element: <PatientCreatePage /> },
           { path: 'patients/:patientId', element: <PatientDetailPage /> },
           { path: 'patients/:patientId/edit', element: <PatientEditPage /> },
-          { path: 'staff/new', element: <StaffCreatePage /> },
-          { path: 'staff/:staffId/edit', element: <StaffEditPage /> },
           { path: 'treatments', element: <TreatmentsPage /> },
           { path: 'treatments/:treatmentRecordId', element: <TreatmentDetailPage /> },
           { path: 'invoices', element: <InvoicesPage /> },
@@ -63,9 +61,13 @@ const router = createBrowserRouter([
               { path: 'services', element: <ServicesPage /> },
               { path: 'service-categories', element: <ServiceCategoriesPage /> },
               { path: 'staff', element: <StaffPage /> },
+              { path: 'staff/new', element: <StaffCreatePage /> },
+              { path: 'staff/:staffId/edit', element: <StaffEditPage /> },
               { path: 'reports', element: <PlaceholderPage title="Báo cáo" /> },
               { path: 'audit', element: <AuditPage /> },
               { path: 'settings', element: <PlaceholderPage title="Cài đặt" /> },
+              { path: 'payrolls', element: <PayrollPage /> },
+              { path: 'payrolls/:payrollId', element: <PayrollDetailPage /> },
             ],
           },
         ],
