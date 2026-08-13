@@ -56,7 +56,7 @@ export default function MedicinesPage() {
         <select value={active} onChange={(e) => setActive(e.target.value)} className="rounded-lg border bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring">
           <option value="">Tất cả trạng thái</option>
           <option value="true">Đang bán</option>
-          <option value="false">Ngừng</option>
+          <option value="false">Dừng</option>
         </select>
       </div>
 
@@ -88,7 +88,7 @@ export default function MedicinesPage() {
                   <td className="px-4 py-3">
                     {m.isActive
                       ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">Đang bán</span>
-                      : <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Ngừng</span>}
+                      : <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Dừng</span>}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
@@ -96,7 +96,7 @@ export default function MedicinesPage() {
                         <Pencil className="size-3.5" /> Sửa
                       </button>
                       <button onClick={() => toggle.mutate({ id: m.medicineId, isActive: !m.isActive }, { onError: (e) => toast.error(e.message ?? 'Lỗi') })} className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs hover:bg-muted">
-                        <Power className="size-3.5" /> {m.isActive ? 'Ngừng' : 'Bật'}
+                        <Power className="size-3.5" /> {m.isActive ? 'Dừng' : 'Bật'}
                       </button>
                     </div>
                   </td>

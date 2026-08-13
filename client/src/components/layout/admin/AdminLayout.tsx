@@ -1,9 +1,10 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
 import { NAV_ITEMS, ROLE_LABELS } from '@/shared/constants/roles'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useLogout } from '@/features/auth/hooks/useLogout'
 import { cn } from '@/lib/utils'
+import { Logo } from '@/components/common/Logo'
 
 export default function AdminLayout() {
   const user = useAuthStore((s) => s.user)
@@ -14,9 +15,12 @@ export default function AdminLayout() {
   return (
     <div className="flex min-h-screen bg-muted/30">
       <aside className="flex w-64 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground">
-        <div className="flex h-16 items-center gap-2 px-5 text-lg font-bold text-primary">
-          🦷 DentalCare
-        </div>
+        <Link to="/" className="flex items-center gap-2 m-2">
+          <Logo className="size-9 sm:size-10" />
+          <span className="leading-tight">
+            <span className="block text-base font-bold text-primary sm:text-lg">DentalCare</span>
+          </span>
+        </Link>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
           {items.map((it) => {
             const Icon = it.icon
