@@ -4,7 +4,7 @@ export const STAFF_STATUSES = { ACTIVE: 'ACTIVE', INACTIVE: 'INACTIVE', ON_LEAVE
 export type StaffStatus = (typeof STAFF_STATUSES)[keyof typeof STAFF_STATUSES]
 export const STAFF_STATUS_LABELS: Record<StaffStatus, string> = {
   ACTIVE: 'Đang làm',
-  INACTIVE: 'Ngưng',
+  INACTIVE: 'Dừng làm',
   ON_LEAVE: 'Nghỉ phép',
 }
 

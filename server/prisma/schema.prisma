@@ -43,6 +43,7 @@ enum PayrollStatus {
   DRAFT // mới tính, chưa chốt
   CONFIRMED
   PAID
+  CANCELLED
 }
 
 enum InvoiceStatus {
@@ -122,6 +123,14 @@ enum TreatmentStatus {
   DRAFT // đang ghi, sửa được
   FINALIZED // đã chốt, khoá - không sửa
   VOIDED // huỷ (hồ sơ nhầm) - thay cho xoá cứng
+}
+
+enum PayrollItemType {
+  BASE
+  COMMISSION
+  BONUS
+  PENALTY
+  ALLOWANCE
 }
 
 // ================= AUTH =================
@@ -321,17 +330,38 @@ model Payroll {
   status PayrollStatus @default(DRAFT)
 
   approvedById String? @map("approved_by_id") @db.Uuid
+  createdById  String? @map("created_by_id") @db.Uuid
   approvedBy   Staff?  @relation("PayrollApprover", fields: [approvedById], references: [staffId])
 
   paidAt DateTime? @map("paid_at") @db.Timestamptz(6)
 
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  payrollItems PayrollItem[]
 
   @@unique([staffId, month, year]) // chặn tính lương 2 lần cùng kỳ
   @@index([approvedById])
   @@index([year, month])
   @@map("payrolls")
+}
+
+model PayrollItem {
+  payrollItemId String  @id @default(uuid()) @map("payroll_item_id") @db.Uuid
+  payrollId     String  @map("payroll_id") @db.Uuid
+  payroll       Payroll @relation(fields: [payrollId], references: [payrollId], onDelete: Cascade)
+
+  type   PayrollItemType
+  amount Decimal         @db.Decimal(12, 2) // luôn dương; dấu do type quyết định (PENALTY = trừ)
+  note   String? // "Thưởng lễ 30/4", "Phạt trễ 45 phút", "Hoa hồng HĐ HD-2026-00042"
+
+  // truy vết hoa hồng — chỉ set cho dòng COMMISSION
+  sourceInvoiceId         String? @map("source_invoice_id") @db.Uuid
+  sourceTreatmentRecordId String? @map("source_treatment_record_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([payrollId])
+  @@map("payroll_items")
 }
 
 // ================= BỆNH NHÂN =================
@@ -607,10 +637,10 @@ model Invoice {
   createdById String? @map("created_by_id") @db.Uuid
   createdBy   Staff?  @relation(fields: [createdById], references: [staffId])
 
-  issuedAt DateTime @default(now()) @map("issued_at") @db.Timestamptz(6)
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  issuedAt  DateTime  @default(now()) @map("issued_at") @db.Timestamptz(6)
+  paidAt    DateTime? @map("paid_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   // không cascade delete - chứng từ tiền không xóa theo hồ sơ điều trị
   treatmentRecord TreatmentRecord? @relation(fields: [treatmentRecordId], references: [treatmentRecordId])
@@ -669,19 +699,19 @@ model Appointment {
   scheduledAt   DateTime      @map("scheduled_at") @db.Timestamptz(6)
   checkedInAt   DateTime?     @map("checked_in_at") @db.Timestamptz(6)
 
-  completedAt  DateTime?         @map("completed_at") @db.Timestamptz(6)
-  duration     Int               @default(30) // phút - lấy từ Service.duration, dùng check trùng lịch
-  status       AppointmentStatus @default(PENDING)
-  note         String? // triệu chứng bệnh nhân mô tả khi đặt
-  cancelReason String?           @map("cancel_reason")
-  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
-  cancelledAt  DateTime?         @map("cancelled_at")
-  reminderClaimedAt DateTime?     @map("reminder_claimed_at") @db.Timestamptz(6)
-  reminderSentAt    DateTime?     @map("reminder_sent_at") @db.Timestamptz(6)
-  patient      Patient           @relation(fields: [patientId], references: [patientId])
-  dentist      Staff             @relation("AppointmentDentist", fields: [dentistId], references: [staffId])
-  service      Service?          @relation(fields: [serviceId], references: [serviceId])
+  completedAt       DateTime?         @map("completed_at") @db.Timestamptz(6)
+  duration          Int               @default(30) // phút - lấy từ Service.duration, dùng check trùng lịch
+  status            AppointmentStatus @default(PENDING)
+  note              String? // triệu chứng bệnh nhân mô tả khi đặt
+  cancelReason      String?           @map("cancel_reason")
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  cancelledAt       DateTime?         @map("cancelled_at")
+  reminderClaimedAt DateTime?         @map("reminder_claimed_at") @db.Timestamptz(6)
+  reminderSentAt    DateTime?         @map("reminder_sent_at") @db.Timestamptz(6)
+  patient           Patient           @relation(fields: [patientId], references: [patientId])
+  dentist           Staff             @relation("AppointmentDentist", fields: [dentistId], references: [staffId])
+  service           Service?          @relation(fields: [serviceId], references: [serviceId])
 
   treatmentRecord TreatmentRecord?
   schedule        StaffSchedule    @relation(fields: [scheduleId], references: [scheduleId])
