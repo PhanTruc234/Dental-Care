@@ -13,25 +13,6 @@ services:
       - ./minio-data:/data
     command: server /data --console-address ":9001"
 
-  minio-init:
-    image: minio/mc:latest
-    depends_on:
-      minio:
-        condition: service_started
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-      MINIO_BUCKET: ${MINIO_BUCKET:-dental-attachments}
-    entrypoint: >
-      /bin/sh -c "
-      until mc alias set local http://minio:9000 \"$$MINIO_ROOT_USER\" \"$$MINIO_ROOT_PASSWORD\"; do
-        echo 'waiting for minio...'; sleep 2;
-      done;
-      mc mb -p local/$$MINIO_BUCKET || true;
-      echo 'MinIO bucket ready';
-      "
-    restart: "no"
-
   server:
     build:
       context: ./server
@@ -40,8 +21,8 @@ services:
     container_name: dental-server
     restart: unless-stopped
     depends_on:
-      minio-init:
-        condition: service_completed_successfully
+      minio:
+        condition: service_started
     environment:
       NODE_ENV: production
       PORT: "3000"
