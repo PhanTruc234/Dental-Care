@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   LayoutDashboard, CalendarDays, CalendarClock, Users, Stethoscope, ReceiptText,
-  Boxes, Pill, Factory, Tag, FolderTree, UserCog, BarChart3, ScrollText, Settings,
+  Boxes, Pill, Factory, Tag, FolderTree, UserCog, ScrollText, Settings,
   ScanQrCode,
   Wallet,
 } from 'lucide-react'
