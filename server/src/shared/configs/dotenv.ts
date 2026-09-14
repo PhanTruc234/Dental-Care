@@ -6,6 +6,7 @@ type ExpiresIn = SignOptions["expiresIn"];
 
 export const env = {
     NODE_ENV: process.env.NODE_ENV || "development",
+    SWAGGER_ENABLED: process.env.SWAGGER_ENABLED || "false",
     PORT: process.env.PORT || "3000",
     COOKIE_SECURE: process.env.COOKIE_SECURE === "true",
     LOG_LEVEL: process.env.LOG_LEVEL || "info",

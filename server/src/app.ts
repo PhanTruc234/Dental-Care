@@ -15,7 +15,7 @@ import cookieParser from "cookie-parser";
 const app = express();
 app.use(httpLogger);
 app.use(globalLimiter);
-if (env.NODE_ENV !== "production") {
+if (env.SWAGGER_ENABLED === "true") {
   const openApiDoc = buildOpenApiDocument();
   app.get("/openapi.json", (_req, res) => res.json(openApiDoc));
   app.use(
