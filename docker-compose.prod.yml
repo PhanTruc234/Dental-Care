@@ -1,6 +1,6 @@
 services:
   minio:
-    image: quay.io/minio/minio:latest
+    image: coollabsio/minio:latest
     container_name: dental-minio
     restart: unless-stopped
     ports:
