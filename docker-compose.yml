@@ -88,3 +88,39 @@ services:
       - server
     ports:
       - "${CLIENT_PORT:-8080}:80"
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: dental-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    # Bound to loopback: monitoring is reachable only from the host, not the network.
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    depends_on:
+      - server
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: dental-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      # Default only safe because the port is bound to 127.0.0.1 (loopback, not network-reachable).
+      # Set a strong GRAFANA_PASSWORD in .env before ever exposing this port publicly.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    # Bound to loopback: dashboard reachable only from the host, not exposed to the network.
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus-data:
+  grafana-data:

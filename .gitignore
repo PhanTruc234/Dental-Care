@@ -1,3 +1,4 @@
 .env
+.env.bak
 minio-data
 .pnpm-store

@@ -4,21 +4,23 @@ import {
   ShieldCheck, Clock, CalendarCheck, Tag, Headphones, Check, ArrowRight,
   Star, Stethoscope, Sparkles, Smile, Award, Users, UserCheck,
 } from 'lucide-react'
-import bannerDentalCare from "@/assets/banner-dental-care.png";
-import examinationService from "@/assets/kham-tu-van.png"
-import implantService from "@/assets/Implant.png";
-import braceService from "@/assets/nien-rang.png"
-import teethWhiteningService from "@/assets/tay-trang-rang.png";
-import treamentService from "@/assets/dieu-trị.png"
+import bannerDentalCare from "@/assets/banner-dental-care.webp";
+import examinationService from "@/assets/kham-tu-van.webp"
+import implantService from "@/assets/Implant.webp";
+import braceService from "@/assets/nien-rang.webp"
+import teethWhiteningService from "@/assets/tay-trang-rang.webp";
+import treamentService from "@/assets/dieu-trị.webp"
 type Icon = ComponentType<SVGProps<SVGSVGElement>>
-function Photo({ src, alt, icon: Icon, className = '' }: { src: string; alt: string; icon: Icon; className?: string }) {
+function Photo({ src, alt, icon: Icon, className = '', eager = false }: { src: string; alt: string; icon: Icon; className?: string; eager?: boolean }) {
   return (
     <div className={`relative grid place-items-center overflow-hidden bg-linear-to-br from-primary/20 to-primary/5 ${className}`}>
       <Icon className="size-10 text-primary/40" />
       <img
         src={src}
         alt={alt}
-        loading="lazy"
+        loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : 'auto'}
+        decoding="async"
         onError={(e) => { e.currentTarget.style.display = 'none' }}
         className="absolute inset-0 h-full w-full object-cover"
       />
@@ -95,7 +97,7 @@ export default function HomePage() {
               </a>
             </div>
           </div>
-          <Photo src={bannerDentalCare} alt="Chăm sóc răng miệng" icon={Smile} className="aspect-4/3 rounded-lg shadow-lg" />
+          <Photo src={bannerDentalCare} alt="Chăm sóc răng miệng" icon={Smile} eager className="aspect-4/3 rounded-lg shadow-lg" />
         </div>
       </section>
       <section className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:-mt-8">
